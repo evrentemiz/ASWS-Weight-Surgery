@@ -1,8 +1,11 @@
 # ASWS: Single-Shot Contrastive Spectral Weight Surgery
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24659646.svg)](https://doi.org/10.5281/zenodo.24659646)
+
 Official code, experimental results, and paper manuscript for:
 **"Single-Shot Contrastive Spectral Weight Surgery for Reasoning Enhancement in Small and Hybrid Language Models"**
 
+- **Preprint (Zenodo DOI):** [10.5281/zenodo.24659646](https://doi.org/10.5281/zenodo.24659646)
 - **Paper (English PDF):** [`paper/ASWS_Paper_EN.pdf`](paper/ASWS_Paper_EN.pdf)
 - **Paper (Turkish PDF):** [`paper/ASWS_Makale_TR.pdf`](paper/ASWS_Makale_TR.pdf)
 - **LaTeX Source (Overleaf / arXiv):** [`paper/main.tex`](paper/main.tex)
@@ -85,6 +88,9 @@ python src/generate_paper_figures.py
   title={Single-Shot Contrastive Spectral Weight Surgery for Reasoning Enhancement in Small and Hybrid Language Models},
   author={Temiz, Evren and Yilmaz, Tuncay and Turkmen, Turan},
   year={2026},
+  publisher={Zenodo},
+  doi={10.5281/zenodo.24659646},
+  url={https://doi.org/10.5281/zenodo.24659646},
   howpublished={\url{https://github.com/evrentemiz/ASWS-Weight-Surgery}}
 }
 ```
