@@ -26,7 +26,7 @@
 \title{\textbf{Single-Shot Contrastive Spectral Weight Surgery for Reasoning Enhancement in Small and Hybrid Language Models}}
 
 \author{
-  Evren Temiz$^{*}$ \\
+  Evren Temiz\thanks{Corresponding author.} \\
   \small Ministry of National Education, T\"{u}rkiye \\
   \small \texttt{evrentemiz@gmail.com} \\
   \small \href{https://orcid.org/0000-0003-1961-0899}{ORCID: 0000-0003-1961-0899}
@@ -48,22 +48,22 @@
 \maketitle
 
 \begin{abstract}
-Improving the reasoning accuracy of small language models (SLMs, 0.6B--4B parameters) typically relies on multi-step reinforcement learning or adapter-based fine-tuning (LoRA/SFT), which require iterative optimization loops and risk out-of-distribution (OOD) forgetting. In this work, we investigate whether a single, closed-form modification directly to pretrained weights can permanently improve reasoning without training epochs or inference-time overhead. We introduce \textbf{Asymmetric Spectral Whitened Weight Surgery (ASWS)}, a single-pass method that extracts hard-negative pairwise-margin sensitivity $G_\ell$, whitens it with the regularized inverse input activation covariance $(C_\ell + \lambda_\ell I)^{-1}$, and applies a top-$k$ singular value decomposition (SVD) update directly to residual-writing projections. Across four models spanning pure Transformers (\texttt{Qwen3-0.6B}, \texttt{Qwen3-1.7B}) and 3:1 hybrid Gated DeltaNet architectures (\texttt{Qwen3.5-2B}, \texttt{Qwen3.5-4B}), ASWS computed strictly from 250 \texttt{ARC-Challenge} training examples yields substantial, statistically significant gains on the unseen 1,172-question \texttt{ARC-Challenge} test set (\textbf{+4.52\% to +12.62\%}, McNemar $p < 10^{-4}$ to $p < 10^{-6}$) while transferring positively across three unseen OOD benchmarks (\texttt{OpenBookQA}, \texttt{HellaSwag}, \texttt{MMLU-57}, averaging \textbf{+2.16\% to +5.40\%}). Crucially, we uncover an architectural editability advantage in hybrid linear-attention models: editing only the Gated DeltaNet output projections (\texttt{linear\_attn.out\_proj}) improves \texttt{ARC-Challenge} validation by \textbf{+8.00\%} on \texttt{Qwen3.5-2B} and \textbf{+8.50\%} on \texttt{Qwen3.5-4B} while simultaneously \emph{improving} prompt perplexity ($\Delta\mathrm{PPL} = -0.009$ on both). Finally, our diagnostic ablations establish why covariance whitening, spectral filtering, and two-sided contrast are mathematically necessary—and characterize the linear regime boundary on 200-problem \texttt{GSM8K} chain-of-thought generation. Code and experiment logs are publicly available at \url{https://github.com/evrentemiz/ASWS-Weight-Surgery}.
+Improving the discriminative reasoning accuracy of small language models (SLMs, 0.6B--4B parameters) typically relies on multi-step reinforcement learning or adapter-based fine-tuning (LoRA/SFT), which require iterative optimization loops, optimizer state memory, and careful learning-rate scheduling. In this work, we investigate whether a single, closed-form modification directly to pretrained weights can permanently improve multiple-choice reasoning and answer calibration without training epochs or optimizer state overhead. We introduce \textbf{Asymmetric Spectral Whitened Weight Surgery (ASWS)}, a deterministic single-pass method that extracts hard-negative pairwise-margin sensitivity $G_\ell$, whitens it with the regularized inverse input activation covariance $(C_\ell + \lambda_\ell I)^{-1}$, and applies a top-$k$ singular value decomposition (SVD) update directly to residual-writing projections. Across four models spanning pure Transformers (\texttt{Qwen3-0.6B}, \texttt{Qwen3-1.7B}) and 3:1 hybrid Gated DeltaNet architectures (\texttt{Qwen3.5-2B}, \texttt{Qwen3.5-4B}), ASWS computed strictly from 250 \texttt{ARC-Challenge} training examples yields substantial, statistically significant gains on the unseen 1,172-question \texttt{ARC-Challenge} test set (\textbf{+4.52\% to +12.62\%}, McNemar $p < 10^{-4}$ to $p < 10^{-6}$) while transferring positively across three unseen out-of-distribution (OOD) benchmarks (\texttt{OpenBookQA}, \texttt{HellaSwag}, \texttt{MMLU}, macro-averaging \textbf{+2.16\% to +5.40\%}). Within hybrid linear-attention models, editing only the Gated DeltaNet output projections (\texttt{linear\_attn.out\_proj}) improves \texttt{ARC-Challenge} validation by \textbf{+8.00\%} on \texttt{Qwen3.5-2B} and \textbf{+8.50\%} on \texttt{Qwen3.5-4B} with negligible perplexity drift ($\Delta\mathrm{PPL} = -0.009$ on both). Finally, our diagnostic ablations establish why covariance whitening is required for spectral stability and fluency preservation across step sizes---while unwhitened gradients can occasionally score higher at a tuned step size before collapsing---and characterize the linear regime boundary on 200-problem \texttt{GSM8K} chain-of-thought generation. Code and experiment logs are publicly available at \url{https://github.com/evrentemiz/ASWS-Weight-Surgery}.
 \end{abstract}
 
 \section{Introduction}
-Small language models (SLMs) in the 0.6B--4B parameter range are increasingly deployed on edge and workstation hardware, yet their reasoning reliability lags behind larger models. Standard post-training remedies—such as supervised fine-tuning (SFT), LoRA \citep{hu2022lora}, Direct Preference Optimization (DPO) \citep{rafailov2023dpo}, or online reinforcement learning—require iterative gradient optimization, careful hyperparameter tuning, and often trade off general-domain fluency for narrow-task gains.
+Small language models (SLMs) in the 0.6B--4B parameter range are increasingly deployed on edge and workstation hardware, yet their discriminative reasoning reliability often lags behind larger models. Standard post-training remedies---such as supervised fine-tuning (SFT), LoRA \citep{hu2022lora}, Direct Preference Optimization (DPO) \citep{rafailov2023dpo}, or online reinforcement learning---require iterative gradient optimization, AdamW optimizer state memory, and multi-step hyperparameter tuning.
 
-An intriguing alternative is \emph{direct weight surgery}: computing a single, permanent edit $\Delta W_\ell$ to existing weight matrices without iterative training loops or runtime adapter overhead. Prior weight-editing methods such as ROME \citep{meng2022locating}, MEMIT \citep{meng2023mass}, and AlphaEdit \citep{fang2025alphaedit} target localized factual associations rather than broad reasoning, whereas SVD-based compression methods such as SVD-LLM \citep{wang2025svdllm} and LASER \citep{sharma2024laser} truncate or compress existing weights rather than injecting discriminative reasoning directions. More recently, Weight-Space Programming (WSP) \citep{takehi2026wsp} demonstrated that frontier LLM agents can inspect and rewrite small-model weights, but at the cost of an expensive outer agent loop.
+An intriguing alternative is \emph{direct weight surgery}: computing a single, permanent edit $\Delta W_\ell$ to existing weight matrices without iterative training loops or optimizer state overhead. Prior weight-editing methods such as ROME \citep{meng2022locating}, MEMIT \citep{meng2023mass}, and AlphaEdit \citep{fang2025alphaedit} target localized factual associations rather than broad discriminative reasoning, whereas SVD-based compression methods such as SVD-LLM \citep{wang2025svdllm} and LASER \citep{sharma2024laser} truncate or compress existing weights rather than injecting contrastive decision-boundary directions. More recently, Weight-Space Programming (WSP) \citep{takehi2026wsp} demonstrated that frontier LLM agents can inspect and rewrite small-model weights, but at the cost of an expensive outer agent loop.
 
-In this paper, we ask: \emph{Can a fully automated, single-shot closed-form spectral update directly improve general reasoning in small and hybrid language models without iterative training, and how do hybrid Gated DeltaNet layers respond compared to standard Softmax Attention?}
+In this paper, we ask: \emph{Can a fully automated, single-shot closed-form spectral update directly improve discriminative reasoning and answer calibration in small and hybrid language models without iterative training, and how do hybrid Gated DeltaNet layers respond compared to Softmax Attention within the same model?}
 
 We propose \textbf{Asymmetric Spectral Whitened Weight Surgery (ASWS)} and evaluate it systematically across four models (\texttt{Qwen3-0.6B}, \texttt{Qwen3-1.7B}, \texttt{Qwen3.5-2B}, and \texttt{Qwen3.5-4B}). Our main contributions are:
 \begin{enumerate}
-    \item \textbf{Single-Shot Closed-Form Reasoning Surgery:} ASWS combines hard-negative pairwise-margin sensitivity with input-covariance whitening and top-$k$ SVD denoising, achieving \textbf{+4.52\% to +12.62\%} accuracy gains on unseen \texttt{ARC-Challenge} test questions ($N=1,172$) with zero extra parameters and zero inference latency overhead.
-    \item \textbf{Zero-Forgetting OOD Transfer:} Extracted strictly from 250 \texttt{ARC-Challenge} training examples, ASWS transfers positively across \texttt{OpenBookQA} ($N=500$), \texttt{HellaSwag} ($N=300$), and 57-subject \texttt{MMLU} ($N=300$), raising 3-tier OOD averages by \textbf{+2.16\% to +5.40\%}.
-    \item \textbf{Hybrid Gated DeltaNet Editability Discovery:} On 3:1 hybrid \texttt{Qwen3.5} models \citep{yang2025gateddeltanet,qwen35_2026}, editing Gated DeltaNet \texttt{linear\_attn.out\_proj} layers alone yields \textbf{+8.00\%} (2B) and \textbf{+8.50\%} (4B) validation gains while \emph{lowering} perplexity, and hybrid models exhibit more than $2\times$ higher single-shot editability than size-matched pure Transformers (\texttt{Qwen3-1.7B}).
-    \item \textbf{Theoretical & Diagnostic Ablations:} We prove why symmetric forward-only covariance updates are directionally blind, show that unwhitened raw 1-shot gradients catastrophically destroy fluency (PPL up to $440.9\times 10^6$), show that non-contrastive SFT edits collapse open-ended chain-of-thought (\texttt{GSM8K} $42.5\% \to 5.0\%$) via premature \texttt{<eos>} bias, and document the linear regime boundary on \texttt{GSM8K-200} ($49.50\% \to 49.50\%$ with $25.7\%$ faster generation).
+    \item \textbf{Single-Shot Closed-Form Discriminative Surgery:} ASWS combines hard-negative pairwise-margin sensitivity with input-covariance whitening and top-$k$ SVD denoising in a single deterministic pass, achieving \textbf{+4.52\% to +12.62\%} accuracy gains on unseen \texttt{ARC-Challenge} test questions ($N=1,172$) with zero iterative training or optimizer state memory, while allowing instant post-hoc re-scaling of $(\alpha, k)$ from a single cached decomposition.
+    \item \textbf{Positive OOD Transfer:} Extracted strictly from 250 \texttt{ARC-Challenge} training examples, ASWS transfers positively across \texttt{OpenBookQA} ($N=500$), \texttt{HellaSwag} ($N=300$), and 57-subject \texttt{MMLU} ($N=300$), raising macro OOD averages by \textbf{+2.16\% to +5.40\%} with statistically significant gains on \texttt{OpenBookQA} and \texttt{MMLU} at 2B--4B scales ($p \le 7.2 \times 10^{-4}$).
+    \item \textbf{Hybrid Layer Decomposition:} Within 3:1 hybrid \texttt{Qwen3.5} models \citep{yang2025gateddeltanet,qwen35_2026}, editing Gated DeltaNet \texttt{linear\_attn.out\_proj} layers alone yields \textbf{+8.00\%} (2B) and \textbf{+8.50\%} (4B) validation gains with negligible perplexity change ($\Delta\mathrm{PPL} = -0.009$), and we document the empirical editability gap observed between \texttt{Qwen3.5-2B} and size-matched \texttt{Qwen3-1.7B}.
+    \item \textbf{Theoretical \& Diagnostic Ablations:} We show why symmetric forward-only covariance updates are directionally blind, demonstrate that covariance whitening stabilizes fluency across step sizes (whereas unwhitened 1-shot gradients can trigger PPL explosions up to $4.41\times 10^8$), show that non-contrastive SFT edits collapse open-ended chain-of-thought (\texttt{GSM8K} $42.5\% \to 5.0\%$) via premature \texttt{<eos>} bias, and document the linear regime boundary on \texttt{GSM8K-200} ($49.50\% \to 49.50\%$ with $25.7\%$ faster generation).
 \end{enumerate}
 
 \section{Related Work}
@@ -72,7 +72,7 @@ Table~\ref{tab:related_work} positions ASWS relative to existing weight-modifica
 \begin{table}[t]
 \centering
 \small
-\caption{Comparison of ASWS against related weight editing, compression, steering, and adaptation methods.}
+\caption{Comparison of ASWS against related weight editing, compression, steering, and adaptation methods. Note that merged LoRA also incurs zero inference overhead after training, whereas ASWS avoids iterative optimization and optimizer states.}
 \label{tab:related_work}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
@@ -83,19 +83,19 @@ SVD-LLM / LASER \citep{wang2025svdllm,sharma2024laser} & Compression / pruning &
 CAA / Steering \citep{panickssery2024caa} & Activation steering & Forward pass & No (runtime hook) & No \\
 WSP \citep{takehi2026wsp} & Agentic weight repair & Frontier LLM loop & Yes & Limited \\
 LoRA \citep{hu2022lora} & Task adaptation & Multi-step AdamW & Adapter / merge & Yes \\
-\textbf{ASWS (Ours)} & \textbf{Reasoning + OOD} & \textbf{1-pass closed-form} & \textbf{Yes (0 params)} & \textbf{Yes (analyzed)} \\
+\textbf{ASWS (Ours)} & \textbf{MC Reasoning + OOD} & \textbf{1-pass closed-form} & \textbf{Yes (0 opt.\ states)} & \textbf{Yes (analyzed)} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Knowledge Editing and Null-Space Preservation.}
-ROME \citep{meng2022locating}, MEMIT \citep{meng2023mass}, and AlphaEdit \citep{fang2025alphaedit} use second-order input covariance statistics to project factual key-value updates into subspaces that minimally perturb existing knowledge. ASWS borrows the geometric principle of covariance-whitened null-space preservation, but replaces localized factual key-value targets with a global contrastive reasoning sensitivity matrix.
+ROME \citep{meng2022locating}, MEMIT \citep{meng2023mass}, and AlphaEdit \citep{fang2025alphaedit} use second-order input covariance statistics to project factual key-value updates into subspaces that minimally perturb existing knowledge. ASWS borrows the geometric principle of covariance-whitened null-space preservation, but replaces localized factual key-value targets with a global contrastive margin sensitivity matrix.
 
 \paragraph{Spectral Weight Modification and Hybrid Architectures.}
-SVD-LLM \citep{wang2025svdllm} applies truncation-aware data whitening before SVD compression, and LASER \citep{sharma2024laser} shows that selective rank reduction in MLP layers can improve reasoning. Meanwhile, hybrid linear-attention architectures such as Gated DeltaNet \citep{yang2025gateddeltanet} (adopted in \texttt{Qwen3.5} at a 3:1 linear-to-full attention ratio \citep{qwen35_2026}) maintain fast-weight associative states rather than quadratic softmax caches. To our knowledge, ASWS is the first study to analyze single-shot spectral weight surgery across Gated DeltaNet versus Full Attention layers.
+SVD-LLM \citep{wang2025svdllm} applies truncation-aware data whitening before SVD compression, and LASER \citep{sharma2024laser} shows that selective rank reduction in MLP layers can improve reasoning. Meanwhile, hybrid linear-attention architectures such as Gated DeltaNet \citep{yang2025gateddeltanet} (adopted in \texttt{Qwen3.5} at a 3:1 linear-to-full attention ratio \citep{qwen35_2026}) maintain fast-weight associative states rather than quadratic softmax caches. To our knowledge, ASWS is the first study to decompose single-shot spectral weight surgery across Gated DeltaNet versus Full Attention layers within hybrid models.
 
 \section{Methodology: ASWS}
-Let $W_\ell \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}$ denote a residual-writing linear projection at decoder layer $\ell$ (specifically \texttt{mlp.down\_proj}, \texttt{self\_attn.o\_proj}, or \texttt{linear\_attn.out\_proj}).
+Let $W_\ell \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}$ denote a residual-writing linear projection at decoder layer $\ell$ (specifically \texttt{mlp.down\_proj}, \texttt{self\_attn.o\_proj}, or \texttt{linear\_attn.out\_proj}). Given a fixed calibration dataset ordering, ASWS is completely deterministic with zero random seed variance.
 
 \subsection{Why Forward-Only Contrastive Covariance Is Directionally Blind}
 A natural first attempt at gradient-free weight editing (which we term CSWS) accumulates the cross-covariance between contrastive hidden-state differences $\Delta y_{\ell,i} = y_{\ell,i}^+ - y_{\ell,i}^-$ and input differences $\Delta x_{\ell,i} = x_{\ell,i}^+ - x_{\ell,i}^-$.
@@ -120,23 +120,23 @@ G_\ell = \frac{1}{N} \sum_{i=1}^{N} \nabla_{W_\ell} \log \sigma\!\Big(\ell_\thet
 The logistic margin weights harder/misclassified examples higher while cancelling shared prompt-format and token-prior gradients between $c_i^+$ and $c_i^-$.
 
 \paragraph{2. Input-Covariance Whitening (Natural-Gradient Projection).}
-During the same forward pass, we record mean-pooled input activations $x_{\ell,i}^+, x_{\ell,i}^- \in \mathbb{R}^{d_{\mathrm{in}}}$ entering $W_\ell$ and accumulate the empirical input covariance:
+During the same pass, we record mean-pooled input activations $x_{\ell,i}^+, x_{\ell,i}^- \in \mathbb{R}^{d_{\mathrm{in}}}$ entering $W_\ell$ and accumulate the empirical input covariance:
 \begin{equation}
 C_\ell = \frac{1}{N} \sum_{i=1}^{N} \frac{x_{\ell,i}^+ (x_{\ell,i}^+)^\top + x_{\ell,i}^- (x_{\ell,i}^-)^\top}{2}, \qquad \lambda_\ell = \rho \cdot \frac{\mathrm{tr}(C_\ell)}{d_{\mathrm{in}}},
 \end{equation}
-where $\rho > 0$ is a scale-invariant ridge coefficient (default $\rho = 0.2$). We whiten $G_\ell$ against high-energy input directions:
+where $\rho > 0$ is a scale-invariant ridge coefficient (default $\rho = 0.2$). Mean-pooling activations across sequence tokens matches the sequence-level log-probability margin objective while keeping covariance accumulation in $O(d_{\mathrm{in}}^2)$ memory without token-length buffer overhead. We whiten $G_\ell$ against high-energy input directions:
 \begin{equation}
 M_\ell = G_\ell \left(C_\ell + \lambda_\ell I\right)^{-1}.
 \end{equation}
 
-\paragraph{3. Spectral Denoising & Scale-Normalized Permanent Update.}
+\paragraph{3. Spectral Denoising \& Scale-Normalized Permanent Update.}
 To suppress rank-1 noise and retain coherent reasoning directions, we take the top-$k$ truncated SVD of $M_\ell = U_\ell \Sigma_\ell V_\ell^\top$:
 \begin{equation}
 \widetilde{M}_\ell^{(k)} = U_{\ell, :k}\, \Sigma_{\ell, :k}\, V_{\ell, :k}^\top, \qquad
 W_\ell \leftarrow W_\ell + \alpha \cdot \frac{\|W_\ell\|_F}{\|\widetilde{M}_\ell^{(k)}\|_F}\, \widetilde{M}_\ell^{(k)},
 \label{eq:update}
 \end{equation}
-where $\alpha$ is a dimensionless relative Frobenius step size. Unlike LoRA, this update is fused permanently into $W_\ell$ with zero added parameters and zero inference latency overhead.
+where $\alpha$ is a dimensionless relative Frobenius step size. This update is fused permanently into $W_\ell$, and once the SVD is computed, arbitrary $(\alpha, k)$ combinations can be evaluated immediately without re-running backward passes.
 
 \section{Experimental Setup}
 \paragraph{Models and Hardware.}
@@ -150,49 +150,52 @@ We evaluate four open-weight models in \texttt{bfloat16}:
 All ASWS and baseline edits are extracted strictly from $N=250$ examples of \texttt{ARC-Challenge} \texttt{train} \citep{clark2018arc}. Hyperparameters ($\alpha$, component group) are selected on \texttt{ARC-Challenge} \texttt{validation} ($N=200$). Final evaluation is performed on:
 \begin{itemize}
     \item \textbf{In-Domain Test:} Full unseen \texttt{ARC-Challenge} \texttt{test} ($N=1,172$).
-    \item \textbf{3-Tier OOD Suite ($N=1,100$):} \texttt{OpenBookQA} \texttt{test} ($N=500$) \citep{mihaylov2018openbookqa}, \texttt{HellaSwag} \texttt{val} ($N=300$) \citep{zellers2019hellaswag}, and 57-subject \texttt{MMLU} \texttt{test} ($N=300$, uniformly strided across all 57 subjects) \citep{hendrycks2021mmlu}.
-    \item \textbf{Fluency & Significance:} Question-text perplexity (\texttt{Prompt PPL}) on 50 held-out validation prompts, and exact two-sided paired McNemar tests against the unedited baseline on every benchmark.
-    \item \textbf{Fair 1-Epoch LoRA Baseline:} A pure-PyTorch LoRA baseline ($r=8$, $\text{lora\_alpha}=16$, 1 epoch of AdamW, $\mathrm{lr}=10^{-4}$, grad accum 4) trained on the exact same 250 \texttt{ARC-train} examples, hard-negative pairwise-margin objective, and target component group.
+    \item \textbf{3-Tier OOD Suite ($N=1,100$):} \texttt{OpenBookQA} \texttt{test} ($N=500$) \citep{mihaylov2018openbookqa}, \texttt{HellaSwag} \texttt{val} ($N=300$) \citep{zellers2019hellaswag}, and 57-subject strided \texttt{MMLU} \texttt{test} ($N=300$, $\approx 5$ questions per subject) \citep{hendrycks2021mmlu}. We report \texttt{OOD Avg} as the unweighted macro-average of these three benchmark accuracies, noting that $N=300$ subsets carry $\pm 5\%$ finite-sample resolution unless backed by paired significance tests.
+    \item \textbf{Fluency \& Significance:} Question-text perplexity (\texttt{Prompt PPL}) on 50 held-out validation prompts, and exact two-sided paired McNemar tests against the unedited baseline strictly on held-out test and OOD benchmarks (validation sweeps are exploratory).
+    \item \textbf{Fair 1-Epoch LoRA Baseline:} A pure-PyTorch LoRA baseline (LoRA rank $r=8$, $\text{lora\_alpha}=16$, 1 epoch of AdamW, $\mathrm{lr}=10^{-4}$, grad accum 4) trained on the exact same 250 \texttt{ARC-train} examples, hard-negative pairwise-margin objective, and target component group.
 \end{itemize}
 
 \section{Main Results}
 
 \subsection{Scaling Across Pure and Hybrid Architectures}
-Table~\ref{tab:main_scaling} and Figure~\ref{fig:scaling_ood} summarize our main results across all four models. ASWS consistently improves both unseen \texttt{ARC-Challenge} test accuracy (\textbf{+4.52\% to +12.62\%}, all $p < 10^{-4}$) and 3-tier OOD average (\textbf{+2.16\% to +5.40\%}) across every model scale. In contrast, applying the unwhitened raw 1-shot gradient (\texttt{Raw Grad}) at the identical step size $\alpha$ catastrophically degrades perplexity ($370.6$ to $440.9 \times 10^6$) and harms OOD accuracy (\textbf{-0.60\% to -10.48\%} on 0.6B, 1.7B, 2B-$r32$, and 4B).
+Table~\ref{tab:main_scaling} and Figure~\ref{fig:scaling_ood} summarize our main results across all four models using the single validation-selected configuration per model. ASWS consistently improves both unseen \texttt{ARC-Challenge} test accuracy (\textbf{+4.52\% to +12.62\%}, all $p < 10^{-4}$) and 3-tier macro OOD average (\textbf{+2.16\% to +5.40\%}) across every model scale. On held-out OOD benchmarks, paired McNemar tests confirm statistically significant gains on \texttt{OpenBookQA} ($p=4.7\times 10^{-4}$ at 2B-$k8$, $p=3.2\times 10^{-5}$ at 2B-$k32$, $p=9.6\times 10^{-5}$ at 4B) and \texttt{MMLU} ($p=0.014$ at 1.7B, $p=7.2\times 10^{-4}$ at 2B-$k8$, $p=2.0\times 10^{-4}$ at 4B), while \texttt{HellaSwag} changes remain small and statistically non-significant ($p \ge 0.22$).
+
+\paragraph{Role of Covariance Whitening.}
+Comparing ASWS against unwhitened \texttt{Raw 1-Shot Grad} at the identical step size $\alpha$ clarifies why whitening is essential for \emph{spectral stability and fluency preservation} rather than being strictly required for accuracy at every single operating point. On \texttt{Qwen3.5-2B} at $\alpha=0.008$, \texttt{Raw Grad} actually achieves higher multiple-choice accuracy (\textbf{57.00\%} ARC-test, \textbf{47.29\%} OOD Avg) than ASWS ($k=8$: 52.82\% / 46.29\%), but at the cost of a $+76\%$ perplexity jump ($11.19 \to 19.70$). Increasing the step size to $\alpha=0.020$ causes \texttt{Raw Grad} to collapse catastrophically ($\mathrm{PPL} = 4.41\times 10^8$, OOD $-4.36\%$), and across \texttt{0.6B}, \texttt{1.7B}, and \texttt{4B}, \texttt{Raw Grad} consistently inflates perplexity ($68.5$ to $3877.7$) and degrades OOD accuracy (\textbf{-0.60\% to -10.48\%}). Whitening keeps fluency bounded across every model scale and step size.
 
 \begin{table}[t]
 \centering
-\small
-\caption{Main scaling and OOD generalization results across four models ($r=8$ unless noted). ASWS edits are extracted strictly from 250 \texttt{ARC-train} examples. $^{\dagger}$On \texttt{Qwen3-0.6B}, Raw Grad \texttt{ARC-test} was omitted after validation PPL collapsed to 370.6; 0.6B ASWS OOD uses $\alpha=0.003$ ($N=1,100$).}
+\scriptsize
+\caption{Main scaling and OOD generalization results across four models using the single validation-selected configuration per model ($k=8$ for ASWS, $r=8$ for LoRA unless noted). \texttt{OOD Avg} is the unweighted macro mean of \texttt{OpenBookQA} (OBQA, $N=500$), \texttt{HellaSwag} (HS, $N=300$), and strided \texttt{MMLU} ($N=300$). $^{\dagger}$On \texttt{Qwen3-0.6B}, Raw Grad \texttt{ARC-test} was omitted after validation PPL collapsed to 370.6.}
 \label{tab:main_scaling}
-\begin{tabular}{@{}llcccccc@{}}
+\begin{tabular}{@{}llccccccc@{}}
 \toprule
-\textbf{Model (Arch)} & \textbf{Method} & \textbf{ARC-test} & \textbf{$\Delta$ARC} & \textbf{OBQA} & \textbf{MMLU-57} & \textbf{OOD Avg} & \textbf{PPL $\downarrow$} \\
+\textbf{Model (Arch)} & \textbf{Method} & \textbf{ARC-test} & \textbf{$\Delta$ARC} & \textbf{OBQA} & \textbf{HS} & \textbf{MMLU} & \textbf{OOD Avg} & \textbf{PPL $\downarrow$} \\
 \midrule
 \multirow{3}{*}{\texttt{Qwen3-0.6B} (Pure)}
- & Baseline & 33.36\% & --- & 34.80\% & 32.00\% & 36.04\% & 21.78 \\
- & Raw 1-Shot Grad & ---$^{\dagger}$ & --- & 28.80\% & 28.00\% & 32.38\% & 370.56 \\
- & \textbf{ASWS (Ours)} & \textbf{40.10\%} & \textbf{+6.74\%} & \textbf{39.20\%} & \textbf{36.33\%} & \textbf{39.07\%} & 22.08 \\
+ & Baseline & 33.36\% & --- & 34.80\% & 41.33\% & 32.00\% & 36.04\% & 21.78 \\
+ & Raw Grad ($\alpha=0.005$) & ---$^{\dagger}$ & --- & 28.80\% & 40.33\% & 28.00\% & 32.38\% & 370.56 \\
+ & \textbf{ASWS ($k=8, \alpha=0.005$)} & \textbf{40.10\%} & \textbf{+6.74\%} & \textbf{38.20\%} & \textbf{42.67\%} & \textbf{36.33\%} & \textbf{39.07\%} & 22.45 \\
 \midrule
 \multirow{4}{*}{\texttt{Qwen3-1.7B} (Pure)}
- & Baseline & 41.64\% & --- & 40.60\% & 38.33\% & 40.75\% & 17.31 \\
- & Raw 1-Shot Grad & 28.67\% & -12.97\% & --- & --- & 30.27\% & 3877.68 \\
- & \textbf{ASWS (Ours)} & \textbf{46.16\%} & \textbf{+4.52\%} & \textbf{41.40\%} & \textbf{43.67\%} & \textbf{42.91\%} & 19.70 \\
- & LoRA (1-ep AdamW) & 51.88\% & +10.24\% & 45.00\% & 46.33\% & 44.89\% & 15.25 \\
+ & Baseline & 41.64\% & --- & 40.60\% & 43.33\% & 38.33\% & 40.75\% & 17.31 \\
+ & Raw Grad ($\alpha=0.003$) & 28.67\% & -12.97\% & 25.80\% & 38.00\% & 27.00\% & 30.27\% & 3877.68 \\
+ & \textbf{ASWS ($k=8, \alpha=0.003$)} & \textbf{46.16\%} & \textbf{+4.52\%} & \textbf{41.40\%} & \textbf{43.67\%} & \textbf{43.67\%} & \textbf{42.91\%} & 19.70 \\
+ & LoRA ($r=8$, 1-ep) & 51.88\% & +10.24\% & 45.00\% & 43.33\% & 46.33\% & 44.89\% & 15.25 \\
 \midrule
-\multirow{5}{*}{\texttt{Qwen3.5-2B} (Hybrid)}
- & Baseline & 42.24\% & --- & 36.00\% & 38.33\% & 40.89\% & 11.19 \\
- & Raw Grad ($\alpha=0.008$) & 57.00\% & +14.76\% & 44.20\% & 46.00\% & 47.29\% & 19.70 \\
- & Raw Grad ($\alpha=0.020$) & 42.58\% & +0.34\% & 33.60\% & 34.67\% & 36.53\% & $4.41\times 10^8$ \\
- & \textbf{ASWS ($r=8, \alpha=0.008$)} & \textbf{52.82\%} & \textbf{+10.58\%} & \textbf{43.20\%} & \textbf{46.33\%} & \textbf{46.29\%} & \textbf{12.15} \\
- & \textbf{ASWS ($r=32, \alpha=0.020$)} & \textbf{54.86\%} & \textbf{+12.62\%} & \textbf{45.20\%} & 42.33\% & \textbf{45.62\%} & 16.33 \\
- & LoRA (1-ep AdamW) & 61.35\% & +19.11\% & 49.40\% & 50.67\% & 50.02\% & 10.99 \\
+\multirow{6}{*}{\texttt{Qwen3.5-2B} (Hybrid)}
+ & Baseline & 42.24\% & --- & 36.00\% & 48.33\% & 38.33\% & 40.89\% & 11.19 \\
+ & Raw Grad ($\alpha=0.008$) & 57.00\% & +14.76\% & 44.20\% & 51.67\% & 46.00\% & 47.29\% & 19.70 \\
+ & Raw Grad ($\alpha=0.020$) & 42.58\% & +0.34\% & 33.60\% & 41.33\% & 34.67\% & 36.53\% & $4.41\times 10^8$ \\
+ & \textbf{ASWS ($k=8, \alpha=0.008$)} & \textbf{52.82\%} & \textbf{+10.58\%} & \textbf{43.20\%} & \textbf{49.33\%} & \textbf{46.33\%} & \textbf{46.29\%} & \textbf{12.15} \\
+ & \textbf{ASWS ($k=32, \alpha=0.020$)} & \textbf{54.86\%} & \textbf{+12.62\%} & \textbf{45.20\%} & \textbf{49.33\%} & 42.33\% & \textbf{45.62\%} & 16.33 \\
+ & LoRA ($r=8$, 1-ep) & 61.35\% & +19.11\% & 49.40\% & 50.00\% & 50.67\% & 50.02\% & 10.99 \\
 \midrule
 \multirow{4}{*}{\texttt{Qwen3.5-4B} (Hybrid)}
- & Baseline & 52.22\% & --- & 41.20\% & 43.67\% & 47.51\% & 9.81 \\
- & Raw 1-Shot Grad & 57.42\% & +5.20\% & --- & --- & 46.91\% & 68.49 \\
- & \textbf{ASWS (Ours)} & \textbf{63.82\%} & \textbf{+11.60\%} & \textbf{48.00\%} & \textbf{53.33\%} & \textbf{52.55\%} & \textbf{10.73} \\
- & LoRA (1-ep AdamW) & 75.68\% & +23.46\% & 57.80\% & 57.00\% & 58.60\% & 9.84 \\
+ & Baseline & 52.22\% & --- & 41.20\% & 57.67\% & 43.67\% & 47.51\% & 9.81 \\
+ & Raw Grad ($\alpha=0.005$) & 57.42\% & +5.20\% & 46.40\% & 52.00\% & 42.33\% & 46.91\% & 68.49 \\
+ & \textbf{ASWS ($k=8, \alpha=0.005$)} & \textbf{63.82\%} & \textbf{+11.60\%} & \textbf{48.00\%} & 56.33\% & \textbf{53.33\%} & \textbf{52.55\%} & \textbf{10.73} \\
+ & LoRA ($r=8$, 1-ep) & 75.68\% & +23.46\% & 57.80\% & 61.00\% & 57.00\% & 58.60\% & 9.84 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -200,17 +203,23 @@ Table~\ref{tab:main_scaling} and Figure~\ref{fig:scaling_ood} summarize our main
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_scaling_and_ood.pdf}
-\caption{Scaling across pure (\texttt{Qwen3-0.6B/1.7B}) and 3:1 hybrid (\texttt{Qwen3.5-2B/4B}) models on (a) unseen \texttt{ARC-Challenge} test ($N=1,172$) and (b) 3-tier OOD average ($N=1,100$). ASWS consistently improves both in-domain and OOD accuracy while preserving fluency across all scales, whereas Raw 1-Shot Grad behaves unstably---degrading OOD accuracy on 0.6B, 1.7B, and 4B, and nearly doubling PPL to 19.7 on 2B ($r=8$) before collapsing at larger step sizes.}
+\caption{Scaling across pure (\texttt{Qwen3-0.6B/1.7B}) and 3:1 hybrid (\texttt{Qwen3.5-2B/4B}) models on (a) unseen \texttt{ARC-Challenge} test ($N=1,172$) and (b) 3-tier macro OOD average ($N=1,100$). ASWS consistently improves both in-domain and OOD accuracy while preserving fluency across all scales, whereas Raw 1-Shot Grad behaves unstably---degrading OOD accuracy on 0.6B, 1.7B, and 4B, and nearly doubling PPL to 19.7 on 2B ($k=8$) before collapsing at larger step sizes.}
 \label{fig:scaling_ood}
 \end{figure}
 
-\subsection{Hybrid Gated DeltaNet vs.\ Pure Transformer Editability}
-Comparing size-matched models with nearly identical baseline performance—pure Transformer \texttt{Qwen3-1.7B} ($41.64\%$ ARC-test, $38.33\%$ MMLU) vs.\ hybrid \texttt{Qwen3.5-2B} ($42.24\%$ ARC-test, $38.33\%$ MMLU)—reveals a striking architectural difference: \texttt{Qwen3.5-2B} achieves \textbf{2.3$\times$ larger} single-shot test gain (\textbf{+10.58\%} vs.\ +4.52\%) and \textbf{2.5$\times$ lower} perplexity drift (+0.96 vs.\ +2.39 PPL).
+\subsection{Hybrid Component Decomposition}
+Empirically comparing size-matched models with similar baseline accuracy---pure Transformer \texttt{Qwen3-1.7B} ($41.64\%$ ARC-test, $38.33\%$ MMLU) versus hybrid \texttt{Qwen3.5-2B} ($42.24\%$ ARC-test, $38.33\%$ MMLU)---we observe a $2.3\times$ larger single-shot test gain on \texttt{Qwen3.5-2B} (\textbf{+10.58\%} vs.\ +4.52\%) alongside lower perplexity drift (+0.96 vs.\ +2.39 PPL). Because these two models come from different release generations and pretraining recipes, cross-model differences remain an empirical observation rather than causal architectural proof.
+
+To isolate architectural behavior cleanly without cross-model confounders, Table~\ref{tab:hybrid_ablation} and Figure~\ref{fig:hybrid_deltanet} decompose layer groups \emph{within} the same \texttt{Qwen3.5-2B} and \texttt{Qwen3.5-4B} models:
+\begin{enumerate}
+    \item \textbf{Zero-Degradation DeltaNet Surgery:} Editing Gated DeltaNet \texttt{linear\_attn.out\_proj} layers alone yields \textbf{+8.00\%} validation gain on 2B (matching \texttt{full\_attn\_all} at $+8.00\%$) and \textbf{+8.50\%} on 4B (exceeding \texttt{full\_attn\_all} at $+6.00\%$), with negligible perplexity change ($\Delta\mathrm{PPL} = -0.009$, $11.193 \to 11.184$ on 2B and $9.806 \to 9.797$ on 4B).
+    \item \textbf{Directional Asymmetry:} Reversing the sign ($\alpha = -0.005$) drops validation accuracy across every component group (up to \textbf{-26.00\%} on \texttt{Qwen3.5-4B}, a 36.0-point swing between $+\alpha$ and $-\alpha$), confirming directional asymmetry in contrast to symmetric CSWS (Proposition~1).
+\end{enumerate}
 
 \begin{table}[t]
 \centering
 \small
-\caption{Component-level ablation on 3:1 hybrid \texttt{Qwen3.5} models (\texttt{ARC-val}, $N=200$). Editing Gated DeltaNet \texttt{linear\_attn.out\_proj} layers alone yields +8.00\% to +8.50\% gains while \emph{improving} perplexity.}
+\caption{Within-model component-level ablation on 3:1 hybrid \texttt{Qwen3.5} models (exploratory \texttt{ARC-val}, $N=200$). Editing Gated DeltaNet \texttt{linear\_attn.out\_proj} layers alone yields +8.00\% to +8.50\% validation gains with negligible perplexity drift ($\Delta\mathrm{PPL} = -0.009$).}
 \label{tab:hybrid_ablation}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
@@ -228,32 +237,42 @@ Comparing size-matched models with nearly identical baseline performance—pure 
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:hybrid_ablation} and Figure~\ref{fig:hybrid_deltanet} decompose the hybrid stack. Two findings stand out:
-\begin{enumerate}
-    \item \textbf{Zero-PPL-Cost DeltaNet Surgery:} Editing \texttt{linear\_attn.out\_proj} alone improves \texttt{ARC-val} by \textbf{+8.00\%} ($p=0.0052$) on 2B and \textbf{+8.50\%} ($p=0.0015$) on 4B while slightly \emph{reducing} prompt perplexity ($\Delta\mathrm{PPL} = -0.009$ on both).
-    \item \textbf{Causal Sensitivity:} Reversing the sign ($\alpha = -0.005$) drops accuracy by up to \textbf{-26.00\%} on \texttt{Qwen3.5-4B} (a 36.0-point causal swing between $+\alpha$ and $-\alpha$, $p=0.0$), confirming that ASWS identifies a genuine reasoning subspace rather than random perturbation.
-\end{enumerate}
-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_hybrid_deltanet_ablation.pdf}
-\caption{Hybrid component decomposition on \texttt{Qwen3.5-2B} and \texttt{Qwen3.5-4B}. Every component exhibits strong $+\alpha$ gains and $-\alpha$ causal drops, with Gated DeltaNet (\texttt{linear\_attn.out\_proj}) achieving +8.0\% to +8.5\% gains at zero perplexity cost.}
+\caption{Within-model hybrid component decomposition on \texttt{Qwen3.5-2B} and \texttt{Qwen3.5-4B}. Every component exhibits strong $+\alpha$ gains and $-\alpha$ directional drops, with Gated DeltaNet (\texttt{linear\_attn.out\_proj}) achieving +8.0\% to +8.5\% gains with negligible perplexity drift.}
 \label{fig:hybrid_deltanet}
 \end{figure}
 
-\subsection{Fluency Preservation and Comparison vs.\ 1-Epoch LoRA}
-Figure~\ref{fig:fluency_pareto} plots validation accuracy gain against log perplexity drift $\log_{10}(\mathrm{PPL}/\mathrm{PPL}_{\mathrm{base}})$. ASWS remains tightly clustered near zero fluency drift across all scales and ranks, whereas unwhitened raw gradients rapidly destabilize the language model (e.g., $\mathrm{PPL} = 440.9 \times 10^6$ on \texttt{Qwen3.5-2B} at $r=32, \alpha=0.020$).
-
-Against 1-epoch pairwise LoRA (62 AdamW steps on the same 250 \texttt{ARC-train} examples):
+\subsection{Fluency, Compute Cost, and Comparison vs.\ 1-Epoch LoRA}
+Figure~\ref{fig:fluency_pareto} plots validation accuracy gain against log perplexity drift $\log_{10}(\mathrm{PPL}/\mathrm{PPL}_{\mathrm{base}})$. ASWS remains clustered near zero fluency drift across all scales and ranks, whereas unwhitened raw gradients destabilize the language model at larger step sizes. Table~\ref{tab:repro_compute} reports exact hyperparameters and wall-clock runtimes across all models against 1-epoch pairwise LoRA (62 AdamW steps on the same 250 \texttt{ARC-train} examples):
 \begin{itemize}
-    \item On \texttt{Qwen3-0.6B} (500-question OOD subset in \texttt{paper\_runs}), ASWS outperforms 1-epoch LoRA in both speed (139.1s vs.\ 404.0s, \textbf{2.9$\times$ faster}), \texttt{ARC-val} (41.00\% vs.\ 40.00\%), and OOD average (39.78\% vs.\ 38.55\%, with \texttt{MMLU-57} reaching $37.33\%$, $p=0.0414$).
-    \item On larger models (\texttt{1.7B}, \texttt{2B}, \texttt{4B}), multi-step AdamW LoRA reaches a higher accuracy ceiling (e.g., $75.68\%$ vs.\ $63.82\%$ on \texttt{Qwen3.5-4B}), while single-shot ASWS captures roughly half to two-thirds of the LoRA gain in a single closed-form linear update with zero added parameters.
+    \item \textbf{Accuracy \& Fluency Tradeoff:} Merged LoRA also adds zero runtime parameters, and on larger models (\texttt{1.7B}, \texttt{2B}, \texttt{4B}) 1-epoch AdamW LoRA achieves higher test accuracy (e.g., $75.68\%$ vs.\ $63.82\%$ on \texttt{4B}) and lower PPL ($9.84$ vs.\ $10.73$). Single-shot ASWS captures roughly half to two-thirds of LoRA's gain in a single closed-form linear update without AdamW optimizer states.
+    \item \textbf{Memory \& Wall-Clock Runtime:} On an 8 GB laptop GPU (\texttt{Qwen3-0.6B}), ASWS finishes in \textbf{139.1s} (\textbf{2.9$\times$ faster} than LoRA's 404.0s) and edges out LoRA on the matched 500-item OOD runner subset ($39.78\%$ vs.\ $38.55\%$, $p=0.0414$ on \texttt{MMLU}, distinct from the full $N=1,100$ OOD evaluation in Table~\ref{tab:main_scaling}). On the 121 GB GX10, our unoptimized reference implementation computes full \texttt{float32} dense SVD across all candidate groups (317.6s--859.6s), taking longer than single-group \texttt{bfloat16} LoRA (45.6s--113.2s); replacing dense SVD with randomized truncated SVD (\texttt{torch.svd\_lowrank}) on a single selected group would eliminate most of that spectral overhead.
 \end{itemize}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Exact hyperparameters, hardware, and wall-clock runtime comparison for reproducibility (all ASWS runs are deterministic with $\rho=0.2$, $N_{\mathrm{train}}=250$). LoRA trains for 1 epoch of AdamW ($r=8$, $\mathrm{lr}=10^{-4}$) on the exact same target group.}
+\label{tab:repro_compute}
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+\textbf{Model} & \textbf{Hardware} & \textbf{Target Group} & \textbf{ASWS $(k, \alpha)$} & \textbf{ASWS Time (Col + SVD)} & \textbf{LoRA Time} & \textbf{LoRA Params} \\
+\midrule
+\texttt{Qwen3-0.6B} & RTX 5060 (8 GB) & \texttt{mlp\_all} & $(8, 0.005)$ & \textbf{139.1s} (124.8 + 14.4) & 404.0s & 0.92M \\
+\texttt{Qwen3-1.7B} & GX10 (121 GB) & \texttt{all\_residual} & $(8, 0.003)$ & 343.7s (232.8 + 110.9) & 45.6s & 2.75M \\
+\texttt{Qwen3.5-2B} & GX10 (121 GB) & \texttt{mlp\_linear\_attn} & $(8, 0.008)$ & 317.6s (223.6 + 94.0) & 58.2s & 1.18M \\
+\texttt{Qwen3.5-2B} & GX10 (121 GB) & \texttt{mlp\_all} & $(32, 0.020)$ & 271.6s (195.3 + 76.3) & --- & --- \\
+\texttt{Qwen3.5-4B} & GX10 (121 GB) & \texttt{all\_residual} & $(8, 0.005)$ & 859.6s (554.6 + 305.0) & 113.2s & 4.72M \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/fig3_fluency_pareto.pdf}
-\caption{Accuracy gain vs.\ fluency drift across all four models. ASWS stays inside the safe fluency regime ($\mathrm{PPL} \le 1.8\times$ base) while Raw 1-Shot Grad triggers catastrophic perplexity explosions.}
+\caption{Accuracy gain vs.\ fluency drift across all four models. ASWS stays inside the safe fluency regime ($\mathrm{PPL} \le 1.8\times$ base) while Raw 1-Shot Grad triggers catastrophic perplexity explosions at larger step sizes.}
 \label{fig:fluency_pareto}
 \end{figure}
 
@@ -262,22 +281,22 @@ Against 1-epoch pairwise LoRA (62 AdamW steps on the same 250 \texttt{ARC-train}
 Figure~\ref{fig:diagnostics} summarizes our controlled ablations on \texttt{Qwen3-0.6B}:
 \begin{enumerate}
     \item \textbf{Symmetric CSWS vs.\ ASWS:} Forward-only linear cross-covariance yields $+1.5\%$ for both $+\alpha$ and $-\alpha$ on \texttt{ARC-val}, confirming Proposition~1.
-    \item \textbf{Contrastive vs.\ Non-Contrastive SFT on Open-Ended CoT:} Applying single-shot whitened surgery using only positive \texttt{GSM8K} solutions ($\log P(y^+ \mid q)$ without a negative contrast) collapses \texttt{GSM8K} ($N=40$) from \textbf{42.50\% to 5.00\%}, shrinking generation time from 205.8s to 16.6s as the dominant singular vector triggers immediate \texttt{<eos>} emission. Unwhitened raw gradient collapses \texttt{GSM8K} ($N=30$) to \textbf{0.00\%} via repetition loops.
-    \item \textbf{On-Policy Contrastive \texttt{GSM8K-200} Regime Boundary:} Collecting 56 on-policy mistake pairs $(y^+, y^-)$ from 100 \texttt{GSM8K} training problems (omitting \texttt{<eos>}) eliminates premature stopping and preserves exact accuracy on 200 unseen \texttt{GSM8K} test problems (\textbf{49.50\%} baseline vs.\ \textbf{49.50\%} ASWS; McNemar: 29 fixed, 29 broken, $p=1.0$) while reducing total generation time by \textbf{25.7\%} (1124.2s $\to$ 835.2s). This establishes a clear regime boundary: single-shot linear weight surgery excels at calibrating discriminative decision boundaries (\texttt{ARC}, \texttt{OpenBookQA}, \texttt{MMLU}) and pruning verbose generation, whereas 150+ token nonlinear autoregressive arithmetic chains require multi-step iterative updates or RL.
+    \item \textbf{Contrastive vs.\ Non-Contrastive SFT on Open-Ended CoT:} Applying single-shot whitened surgery using only positive \texttt{GSM8K} \citep{cobbe2021gsm8k} solutions ($\log P(y^+ \mid q)$ without a negative contrast) collapses \texttt{GSM8K} ($N=40$) from \textbf{42.50\% to 5.00\%}, shrinking generation time from 205.8s to 16.6s as the dominant singular vector triggers immediate \texttt{<eos>} emission. Unwhitened raw gradient collapses \texttt{GSM8K} ($N=30$) to \textbf{0.00\%} via repetition loops.
+    \item \textbf{On-Policy Contrastive \texttt{GSM8K-200} Regime Boundary:} Collecting 56 on-policy mistake pairs $(y^+, y^-)$ from 100 \texttt{GSM8K} training problems (omitting \texttt{<eos>}) eliminates premature stopping and preserves exact accuracy on 200 unseen \texttt{GSM8K} test problems (\textbf{49.50\%} baseline vs.\ \textbf{49.50\%} ASWS; McNemar: 29 fixed, 29 broken, $p=1.0$) while reducing total generation time by \textbf{25.7\%} (1124.2s $\to$ 835.2s). This establishes a clear empirical regime boundary: single-shot linear weight surgery excels at calibrating discriminative multiple-choice decision boundaries (\texttt{ARC}, \texttt{OpenBookQA}, \texttt{MMLU}) and pruning verbose generation, whereas 150+ token nonlinear autoregressive arithmetic chains require multi-step iterative updates or RL.
 \end{enumerate}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_diagnostic_ablations.pdf}
-\caption{(a) Diagnostic ablations on \texttt{Qwen3-0.6B} showing why both two-sided contrast and covariance whitening are required. (b) Regime boundary comparing discriminative/OOD tasks against 200-problem autoregressive \texttt{GSM8K} CoT.}
+\caption{(a) Diagnostic ablations on \texttt{Qwen3-0.6B} showing why two-sided contrast and covariance whitening are required for stability. (b) Empirical regime boundary comparing discriminative/OOD tasks ($\alpha=0.005$) against 200-problem autoregressive \texttt{GSM8K} CoT.}
 \label{fig:diagnostics}
 \end{figure}
 
 \section{Limitations and Future Work}
-First, single-shot ASWS is a linear rank-$k$ perturbation; while highly effective for discriminative reasoning and OOD transfer, multi-step autoregressive math (\texttt{GSM8K-200}) hits a zero-net-gain regime boundary, motivating \emph{iterative} multi-round ASWS (3--5 small steps with refreshed on-policy negatives) as immediate future work. Second, our experiments focus on \texttt{Qwen3} and \texttt{Qwen3.5}; validating ASWS on additional families such as \texttt{Llama-3.2} and \texttt{Gemma-3} (for which our runner already provides native support) will further strengthen cross-family generality. Finally, incorporating a general-domain multilingual anchor covariance into $C_\ell$ may eliminate minor open-ended regressions on non-English prompts.
+First, our main gains are evaluated via length-normalized log-probability scoring on multiple-choice benchmarks, where both ASWS and pairwise LoRA optimize discriminative answer calibration; comparing ASWS directly against inference-time calibration (contextual calibration, few-shot prompting), CAA steering \citep{panickssery2024caa}, LASER \citep{sharma2024laser}, and norm-matched random rank-$k$ control directions is an important next step. Second, single-shot ASWS is a linear rank-$k$ perturbation: multi-step autoregressive math (\texttt{GSM8K-200}) hits a zero-net-gain regime boundary, motivating \emph{iterative} multi-round ASWS (3--5 small steps with refreshed on-policy negatives). Third, our experiments focus on \texttt{Qwen3} and \texttt{Qwen3.5}; validating ASWS on non-Qwen families such as \texttt{Llama-3.2} and \texttt{Gemma-3} (for which our runner already provides native support) will establish cross-family generality. Finally, replacing full \texttt{float32} SVD with randomized low-rank SVD (\texttt{torch.svd\_lowrank}) will substantially accelerate single-shot surgery on 2B--4B+ models.
 
 \section{Conclusion}
-We presented \textbf{ASWS}, a single-shot closed-form weight surgery method that combines hard-negative pairwise-margin sensitivity, input-covariance whitening, and top-$k$ SVD denoising. Across 0.6B--4B pure and 3:1 hybrid models, ASWS delivers +4.52\% to +12.62\% unseen \texttt{ARC-Challenge} test gains and +2.16\% to +5.40\% OOD transfer without training loops or inference overhead, while revealing that Gated DeltaNet layers in hybrid architectures can be edited for +8.0\% to +8.5\% reasoning gains at zero perplexity cost.
+We presented \textbf{ASWS}, a deterministic single-shot closed-form weight surgery method that combines hard-negative pairwise-margin sensitivity, input-covariance whitening, and top-$k$ SVD denoising. Across 0.6B--4B pure and 3:1 hybrid models, ASWS delivers +4.52\% to +12.62\% unseen \texttt{ARC-Challenge} test gains and +2.16\% to +5.40\% macro OOD transfer without iterative training loops or optimizer state overhead, while demonstrating that Gated DeltaNet layers in hybrid architectures can be edited for +8.0\% to +8.5\% validation gains with negligible perplexity drift.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

@@ -110,7 +110,7 @@ def fig1_scaling_and_ood():
         r40["raw_grad"]["ood"]["OOD_Avg"],
     ]
     asws_ood = [
-        r06_ood["asws_003"]["OOD_Avg"],
+        r06_ood["asws_005"]["OOD_Avg"],
         r17["best_asws_ood"]["OOD_Avg"],
         r20["best_asws_ood"]["OOD_Avg"],
         r40["best_asws_ood"]["OOD_Avg"],
@@ -252,7 +252,7 @@ def fig2_hybrid_deltanet_ablation():
         Patch(facecolor=C_NEG, label="Reversed −α (−0.005)"),
     ]
     fig.legend(handles=legend_handles, loc="upper center", ncol=2, bbox_to_anchor=(0.54, 0.94), frameon=True, framealpha=0.95)
-    fig.suptitle("Hybrid Component Decomposition & Causal Sign Reversal in Qwen3.5", fontsize=12, fontweight="bold", y=1.01)
+    fig.suptitle("Hybrid Component Decomposition & Directional Sign Reversal in Qwen3.5", fontsize=12, fontweight="bold", y=1.01)
     fig.tight_layout(rect=[0, 0, 1, 0.89])
     save_fig(fig, "fig2_hybrid_deltanet_ablation")
 
@@ -269,17 +269,17 @@ def fig3_fluency_pareto():
     datasets = [
         ("Qwen3-0.6B", r06["baseline_val"]["ppl"], [e for e in r06["sweep"] if e["method"] == "asws" and e["group"] == "all_0_27" and e["alpha"] > 0], [e for e in r06["sweep"] if e["method"] == "raw_grad" and e["group"] == "all_0_27" and e["alpha"] == 0.005], "o"),
         ("Qwen3-1.7B", r17["baseline"]["ppl"], [e for e in r17["val_sweep"] if e["method"] == "asws" and e["group"] == "all_residual" and e["alpha"] > 0], [r17["raw_grad"]["val"]], "s"),
-        ("Qwen3.5-2B (r=8)", r20["baseline"]["ppl"], [e for e in r20["val_sweep"] if e["method"] == "asws" and e["group"] == "mlp_linear_attn_layers" and e["alpha"] > 0], [r20["raw_grad"]["val"]], "^"),
-        ("Qwen3.5-2B (r=32)", r20_r32["baseline"]["ppl"], [e for e in r20_r32["val_sweep"] if e["method"] == "asws" and e["group"] == "mlp_all" and e["alpha"] > 0], [r20_r32["raw_grad"]["val"]], "D"),
+        ("Qwen3.5-2B (k=8)", r20["baseline"]["ppl"], [e for e in r20["val_sweep"] if e["method"] == "asws" and e["group"] == "mlp_linear_attn_layers" and e["alpha"] > 0], [r20["raw_grad"]["val"]], "^"),
+        ("Qwen3.5-2B (k=32)", r20_r32["baseline"]["ppl"], [e for e in r20_r32["val_sweep"] if e["method"] == "asws" and e["group"] == "mlp_all" and e["alpha"] > 0], [r20_r32["raw_grad"]["val"]], "D"),
         ("Qwen3.5-4B", r40["baseline"]["ppl"], [e for e in r40["val_sweep"] if e["method"] == "asws" and e["group"] == "all_residual" and e["alpha"] > 0], [r40["raw_grad"]["val"]], "P"),
     ]
 
     raw_label_layout = {
-        "Qwen3.5-2B (r=8)": ("Raw Qwen3.5-2B (r=8, PPL=20)", (1.15, 18.0), "left"),
+        "Qwen3.5-2B (k=8)": ("Raw Qwen3.5-2B (k=8, PPL=20)", (1.15, 18.0), "left"),
         "Qwen3.5-4B": ("Raw Qwen3.5-4B (PPL=68)", (1.70, 5.2), "left"),
         "Qwen3-0.6B": ("Raw Qwen3-0.6B (PPL=371)", (2.25, 0.5), "left"),
         "Qwen3-1.7B": ("Raw Qwen3-1.7B (PPL=3878)", (2.85, -3.2), "left"),
-        "Qwen3.5-2B (r=32)": ("Raw Qwen3.5-2B (r=32, PPL=441M)", (6.40, 8.8), "center"),
+        "Qwen3.5-2B (k=32)": ("Raw Qwen3.5-2B (k=32, PPL=441M)", (6.40, 8.8), "center"),
     }
 
     for label, base_ppl, asws_pts, raw_pts, marker in datasets:
@@ -360,7 +360,7 @@ def fig4_diagnostic_ablations():
     axes[0].set_xticklabels(bars_a_lbl, fontsize=8)
     axes[0].set_ylabel("Accuracy Change vs. Baseline (%)")
     axes[0].set_ylim(-44, 11)
-    axes[0].set_title("(a) Why Contrast + Whitening Are Necessary (Qwen3-0.6B)")
+    axes[0].set_title("(a) Contrast & Whitening Stability Ablations (Qwen3-0.6B)")
 
     bars_b_lbl = [
         "ARC-Test\n(N=1,172)",
@@ -371,8 +371,8 @@ def fig4_diagnostic_ablations():
     ]
     bars_b_val = [
         r_asws["test_comparison"]["delta_test_acc"],
-        round(r_ood["asws_003"]["OpenBookQA"]["accuracy"] - r_ood["baseline"]["OpenBookQA"]["accuracy"], 2),
-        round(r_ood["asws_003"]["MMLU-57"]["accuracy"] - r_ood["baseline"]["MMLU-57"]["accuracy"], 2),
+        round(r_ood["asws_005"]["OpenBookQA"]["accuracy"] - r_ood["baseline"]["OpenBookQA"]["accuracy"], 2),
+        round(r_ood["asws_005"]["MMLU-57"]["accuracy"] - r_ood["baseline"]["MMLU-57"]["accuracy"], 2),
         round(r_ood["asws_005"]["HellaSwag"]["accuracy"] - r_ood["baseline"]["HellaSwag"]["accuracy"], 2),
         r_gsm["asws_math"]["gsm8k_delta"],
     ]
@@ -389,7 +389,7 @@ def fig4_diagnostic_ablations():
     axes[1].set_ylim(-0.5, 8.2)
     axes[1].set_title("(b) Single-Shot Regime: Discriminative vs. CoT (Qwen3-0.6B)")
 
-    fig.suptitle("Diagnostic Ablations & Theoretical Regime Boundary of Single-Shot Weight Surgery", fontsize=12, fontweight="bold", y=1.02)
+    fig.suptitle("Diagnostic Ablations & Empirical Regime Boundary of Single-Shot Weight Surgery", fontsize=12, fontweight="bold", y=1.02)
     fig.tight_layout()
     save_fig(fig, "fig4_diagnostic_ablations")
 

@@ -153,6 +153,14 @@ code {
   font-family: "Cambria Math", Georgia, serif;
   font-size: 10.2pt;
 }
+.eq-body sub, .eq-body sup, .prop-box sub, .prop-box sup {
+  font-size: 72%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+.eq-body sup, .prop-box sup { top: -0.42em; }
+.eq-body sub, .prop-box sub { bottom: -0.22em; }
 .eq-num {
   font-family: "DejaVu Sans", Arial, sans-serif;
   font-size: 9pt;
@@ -166,7 +174,7 @@ code {
 }
 .table-caption {
   font-family: "DejaVu Sans", Arial, sans-serif;
-  font-size: 8.6pt;
+  font-size: 8.5pt;
   color: #222;
   margin-bottom: 4pt;
   line-height: 1.35;
@@ -175,7 +183,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   font-family: "DejaVu Sans", Arial, sans-serif;
-  font-size: 8.0pt;
+  font-size: 7.7pt;
   table-layout: auto;
 }
 thead tr {
@@ -189,7 +197,7 @@ tr.group-sep td {
   border-top: 0.6pt solid #bbb;
 }
 th, td {
-  padding: 3.5pt 4pt;
+  padding: 3.3pt 3.5pt;
   text-align: center;
   vertical-align: middle;
 }
@@ -228,7 +236,7 @@ figcaption {
   line-height: 1.35;
 }
 .refs {
-  font-size: 8.6pt;
+  font-size: 8.5pt;
   line-height: 1.38;
   padding-left: 18pt;
 }
@@ -251,10 +259,10 @@ REFS_HTML = r"""
   <li>Mihaylov, T., Clark, P., Khot, T., &amp; Sabharwal, A. (2018). Can a Suit of Armor Conduct Electricity? A New Dataset for Open Book Question Answering. <i>EMNLP</i>.</li>
   <li>Panickssery, N., Gabrieli, N., Schulz, J., Tong, M., Hubinger, E., &amp; Turner, A. M. (2024). Steering Llama 2 via Contrastive Activation Addition. <i>arXiv:2312.06681</i>.</li>
   <li>Qwen Team (2025). Qwen3 Technical Report. <i>arXiv:2505.09388</i>.</li>
-  <li>Qwen Team (2026). Qwen3.5: Hybrid Gated DeltaNet and Attention Foundation Models. <i>Alibaba Cloud Model Release</i>.</li>
+  <li>Qwen Team (2026). Qwen3.5: Towards Native Multimodal Agents. <code>https://qwenlm.github.io/blog/qwen3.5/</code> (Architecture docs: <code>huggingface.co/docs/transformers/model_doc/qwen3_5</code>).</li>
   <li>Rafailov, R., Sharma, A., Mitchell, E., Manning, C. D., Ermon, S., &amp; Finn, C. (2023). Direct Preference Optimization: Your Language Model is Secretly a Reward Model. <i>NeurIPS</i>.</li>
   <li>Sharma, P., Ash, J. T., &amp; Misra, D. (2024). The Truth is in There: Improving Reasoning in Language Models with Layer-Selective Rank Reduction. <i>ICLR</i>.</li>
-  <li>Takehi, R., Teoh, T. Y., Zhang, M., &amp; Khattab, O. (2026). Sparks of Weight-Space Programming: LLMs Can Natively Read and Write Neural Network Weights. <i>arXiv preprint</i>.</li>
+  <li>Takehi, R., Teoh, J., Zhang, A., &amp; Khattab, O. (2026). Sparks of Weight-Space Programming: LLMs Can Natively Read and Write Neural Network Weights. <code>https://rikiyat.github.io/blog/weight-space-programming/</code>.</li>
   <li>Wang, X., Zheng, Y., Wan, Z., &amp; Zhang, M. (2025). SVD-LLM: Truncation-aware Singular Value Decomposition for Large Language Model Compression. <i>ICLR</i>.</li>
   <li>Yang, S., Kautz, J., &amp; Hatamizadeh, A. (2025). Gated Delta Networks: Improving Mamba2 with Delta Rule. <i>ICLR</i>.</li>
   <li>Zellers, R., Holtzman, A., Bisk, Y., Farhadi, A., &amp; Choi, Y. (2019). HellaSwag: Can a Machine Really Finish Your Sentence? <i>ACL</i>.</li>
@@ -298,26 +306,26 @@ def build_english_html(imgs: dict[str, str]) -> str:
 
 <div class="abstract-box">
   <div class="abs-title">Abstract</div>
-  Improving the reasoning accuracy of small language models (SLMs, 0.6B&ndash;4B parameters) typically relies on multi-step reinforcement learning or adapter-based fine-tuning (LoRA/SFT), which require iterative optimization loops and risk out-of-distribution (OOD) forgetting. In this work, we investigate whether a single, closed-form modification directly to pretrained weights can permanently improve reasoning without training epochs or inference-time overhead. We introduce <b>Asymmetric Spectral Whitened Weight Surgery (ASWS)</b>, a single-pass method that extracts hard-negative pairwise-margin sensitivity <i>G</i><sub>&ell;</sub>, whitens it with the regularized inverse input activation covariance (<i>C</i><sub>&ell;</sub> + &lambda;<sub>&ell;</sub><i>I</i>)<sup>&minus;1</sup>, and applies a top-<i>k</i> singular value decomposition (SVD) update directly to residual-writing projections. Across four models spanning pure Transformers (<code>Qwen3-0.6B</code>, <code>Qwen3-1.7B</code>) and 3:1 hybrid Gated DeltaNet architectures (<code>Qwen3.5-2B</code>, <code>Qwen3.5-4B</code>), ASWS computed strictly from 250 <code>ARC-Challenge</code> training examples yields substantial, statistically significant gains on the unseen 1,172-question <code>ARC-Challenge</code> test set (<b>+4.52% to +12.62%</b>, McNemar <i>p</i> &lt; 10<sup>&minus;4</sup> to <i>p</i> &lt; 10<sup>&minus;6</sup>) while transferring positively across three unseen OOD benchmarks (<code>OpenBookQA</code>, <code>HellaSwag</code>, <code>MMLU-57</code>, averaging <b>+2.16% to +5.40%</b>). Crucially, we uncover an architectural editability advantage in hybrid linear-attention models: editing only the Gated DeltaNet output projections (<code>linear_attn.out_proj</code>) improves <code>ARC-Challenge</code> validation by <b>+8.00%</b> on <code>Qwen3.5-2B</code> and <b>+8.50%</b> on <code>Qwen3.5-4B</code> while simultaneously <i>improving</i> prompt perplexity (&Delta;PPL = &minus;0.009 on both). Finally, our diagnostic ablations establish why covariance whitening, spectral filtering, and two-sided contrast are mathematically necessary&mdash;and characterize the linear regime boundary on 200-problem <code>GSM8K</code> chain-of-thought generation.
+  Improving the discriminative reasoning accuracy of small language models (SLMs, 0.6B&ndash;4B parameters) typically relies on multi-step reinforcement learning or adapter-based fine-tuning (LoRA/SFT), which require iterative optimization loops, optimizer state memory, and careful learning-rate scheduling. In this work, we investigate whether a single, closed-form modification directly to pretrained weights can permanently improve multiple-choice reasoning and answer calibration without training epochs or optimizer state overhead. We introduce <b>Asymmetric Spectral Whitened Weight Surgery (ASWS)</b>, a deterministic single-pass method that extracts hard-negative pairwise-margin sensitivity <i>G</i><sub>&ell;</sub>, whitens it with the regularized inverse input activation covariance (<i>C</i><sub>&ell;</sub> + &lambda;<sub>&ell;</sub><i>I</i>)<sup>&minus;1</sup>, and applies a top-<i>k</i> singular value decomposition (SVD) update directly to residual-writing projections. Across four models spanning pure Transformers (<code>Qwen3-0.6B</code>, <code>Qwen3-1.7B</code>) and 3:1 hybrid Gated DeltaNet architectures (<code>Qwen3.5-2B</code>, <code>Qwen3.5-4B</code>), ASWS computed strictly from 250 <code>ARC-Challenge</code> training examples yields substantial, statistically significant gains on the unseen 1,172-question <code>ARC-Challenge</code> test set (<b>+4.52% to +12.62%</b>, McNemar <i>p</i> &lt; 10<sup>&minus;4</sup> to <i>p</i> &lt; 10<sup>&minus;6</sup>) while transferring positively across three unseen out-of-distribution (OOD) benchmarks (<code>OpenBookQA</code>, <code>HellaSwag</code>, <code>MMLU</code>, macro-averaging <b>+2.16% to +5.40%</b>). Within hybrid linear-attention models, editing only the Gated DeltaNet output projections (<code>linear_attn.out_proj</code>) improves <code>ARC-Challenge</code> validation by <b>+8.00%</b> on <code>Qwen3.5-2B</code> and <b>+8.50%</b> on <code>Qwen3.5-4B</code> with negligible perplexity drift (&Delta;PPL = &minus;0.009 on both). Finally, our diagnostic ablations establish why covariance whitening is required for spectral stability and fluency preservation across step sizes&mdash;while unwhitened gradients can occasionally score higher at a tuned step size before collapsing&mdash;and characterize the linear regime boundary on 200-problem <code>GSM8K</code> chain-of-thought generation.
 </div>
 
 <h2>1. Introduction</h2>
-<p>Small language models (SLMs) in the 0.6B&ndash;4B parameter range are increasingly deployed on edge and workstation hardware, yet their reasoning reliability lags behind larger models. Standard post-training remedies&mdash;such as supervised fine-tuning (SFT), LoRA [5], Direct Preference Optimization (DPO) [12], or online reinforcement learning&mdash;require iterative gradient optimization, careful hyperparameter tuning, and often trade off general-domain fluency for narrow-task gains.</p>
-<p>An intriguing alternative is <i>direct weight surgery</i>: computing a single, permanent edit &Delta;<i>W</i><sub>&ell;</sub> to existing weight matrices without iterative training loops or runtime adapter overhead. Prior weight-editing methods such as ROME [6], MEMIT [7], and AlphaEdit [3] target localized factual associations rather than broad reasoning, whereas SVD-based compression methods such as SVD-LLM [15] and LASER [13] truncate or compress existing weights rather than injecting discriminative reasoning directions. More recently, Weight-Space Programming (WSP) [14] demonstrated that frontier LLM agents can inspect and rewrite small-model weights, but at the cost of an expensive outer agent loop.</p>
-<p>In this paper, we ask: <i>Can a fully automated, single-shot closed-form spectral update directly improve general reasoning in small and hybrid language models without iterative training, and how do hybrid Gated DeltaNet layers respond compared to standard Softmax Attention?</i></p>
+<p>Small language models (SLMs) in the 0.6B&ndash;4B parameter range are increasingly deployed on edge and workstation hardware, yet their discriminative reasoning reliability often lags behind larger models. Standard post-training remedies&mdash;such as supervised fine-tuning (SFT), LoRA [5], Direct Preference Optimization (DPO) [12], or online reinforcement learning&mdash;require iterative gradient optimization, AdamW optimizer state memory, and multi-step hyperparameter tuning.</p>
+<p>An intriguing alternative is <i>direct weight surgery</i>: computing a single, permanent edit &Delta;<i>W</i><sub>&ell;</sub> to existing weight matrices without iterative training loops or optimizer state overhead. Prior weight-editing methods such as ROME [6], MEMIT [7], and AlphaEdit [3] target localized factual associations rather than broad discriminative reasoning, whereas SVD-based compression methods such as SVD-LLM [15] and LASER [13] truncate or compress existing weights rather than injecting contrastive decision-boundary directions. More recently, Weight-Space Programming (WSP) [14] demonstrated that frontier LLM agents can inspect and rewrite small-model weights, but at the cost of an expensive outer agent loop.</p>
+<p>In this paper, we ask: <i>Can a fully automated, single-shot closed-form spectral update directly improve discriminative reasoning and answer calibration in small and hybrid language models without iterative training, and how do hybrid Gated DeltaNet layers respond compared to Softmax Attention within the same model?</i></p>
 <p>We propose <b>Asymmetric Spectral Whitened Weight Surgery (ASWS)</b> and evaluate it systematically across four models (<code>Qwen3-0.6B</code>, <code>Qwen3-1.7B</code>, <code>Qwen3.5-2B</code>, and <code>Qwen3.5-4B</code>). Our main contributions are:</p>
 <ol>
-  <li><b>Single-Shot Closed-Form Reasoning Surgery:</b> ASWS combines hard-negative pairwise-margin sensitivity with input-covariance whitening and top-<i>k</i> SVD denoising, achieving <b>+4.52% to +12.62%</b> accuracy gains on unseen <code>ARC-Challenge</code> test questions (<i>N</i> = 1,172) with zero extra parameters and zero inference latency overhead.</li>
-  <li><b>Zero-Forgetting OOD Transfer:</b> Extracted strictly from 250 <code>ARC-Challenge</code> training examples, ASWS transfers positively across <code>OpenBookQA</code> (<i>N</i> = 500), <code>HellaSwag</code> (<i>N</i> = 300), and 57-subject <code>MMLU</code> (<i>N</i> = 300), raising 3-tier OOD averages by <b>+2.16% to +5.40%</b>.</li>
-  <li><b>Hybrid Gated DeltaNet Editability Discovery:</b> On 3:1 hybrid <code>Qwen3.5</code> models [11, 16], editing Gated DeltaNet <code>linear_attn.out_proj</code> layers alone yields <b>+8.00%</b> (2B) and <b>+8.50%</b> (4B) validation gains while <i>lowering</i> perplexity, and hybrid models exhibit more than 2&times; higher single-shot editability than size-matched pure Transformers (<code>Qwen3-1.7B</code>).</li>
-  <li><b>Theoretical &amp; Diagnostic Ablations:</b> We prove why symmetric forward-only covariance updates are directionally blind, show that unwhitened raw 1-shot gradients catastrophically destroy fluency (PPL up to 440.9&times;10<sup>6</sup>), show that non-contrastive SFT edits collapse open-ended chain-of-thought (<code>GSM8K</code> 42.5% &rarr; 5.0%) via premature <code>&lt;eos&gt;</code> bias, and document the linear regime boundary on <code>GSM8K-200</code> (49.50% &rarr; 49.50% with 25.7% faster generation).</li>
+  <li><b>Single-Shot Closed-Form Discriminative Surgery:</b> ASWS combines hard-negative pairwise-margin sensitivity with input-covariance whitening and top-<i>k</i> SVD denoising in a single deterministic pass, achieving <b>+4.52% to +12.62%</b> accuracy gains on unseen <code>ARC-Challenge</code> test questions (<i>N</i> = 1,172) with zero iterative training or optimizer state memory, while allowing instant post-hoc re-scaling of (&alpha;, <i>k</i>) from a single cached decomposition.</li>
+  <li><b>Positive OOD Transfer:</b> Extracted strictly from 250 <code>ARC-Challenge</code> training examples, ASWS transfers positively across <code>OpenBookQA</code> (<i>N</i> = 500), <code>HellaSwag</code> (<i>N</i> = 300), and 57-subject <code>MMLU</code> (<i>N</i> = 300), raising macro OOD averages by <b>+2.16% to +5.40%</b> with statistically significant gains on <code>OpenBookQA</code> and <code>MMLU</code> at 2B&ndash;4B scales (<i>p</i> &le; 7.2&times;10<sup>&minus;4</sup>).</li>
+  <li><b>Hybrid Layer Decomposition:</b> Within 3:1 hybrid <code>Qwen3.5</code> models [11, 16], editing Gated DeltaNet <code>linear_attn.out_proj</code> layers alone yields <b>+8.00%</b> (2B) and <b>+8.50%</b> (4B) validation gains with negligible perplexity change (&Delta;PPL = &minus;0.009), and we document the empirical editability gap observed between <code>Qwen3.5-2B</code> and size-matched <code>Qwen3-1.7B</code>.</li>
+  <li><b>Theoretical &amp; Diagnostic Ablations:</b> We show why symmetric forward-only covariance updates are directionally blind, demonstrate that covariance whitening stabilizes fluency across step sizes (whereas unwhitened 1-shot gradients can trigger PPL explosions up to 4.41&times;10<sup>8</sup>), show that non-contrastive SFT edits collapse open-ended chain-of-thought (<code>GSM8K</code> 42.5% &rarr; 5.0%) via premature <code>&lt;eos&gt;</code> bias, and document the linear regime boundary on <code>GSM8K-200</code> (49.50% &rarr; 49.50% with 25.7% faster generation).</li>
 </ol>
 
 <h2>2. Related Work</h2>
-<p>Table 1 positions ASWS relative to existing weight-modification and adaptation paradigms. ROME [6], MEMIT [7], and AlphaEdit [3] use second-order input covariance statistics to project factual key-value updates into subspaces that minimally perturb existing knowledge. ASWS borrows the geometric principle of covariance-whitened null-space preservation, but replaces localized factual key-value targets with a global contrastive reasoning sensitivity matrix. SVD-LLM [15] applies truncation-aware data whitening before SVD compression, and LASER [13] shows that selective rank reduction in MLP layers can improve reasoning. Meanwhile, hybrid linear-attention architectures such as Gated DeltaNet [16] (adopted in <code>Qwen3.5</code> at a 3:1 linear-to-full attention ratio [11]) maintain fast-weight associative states rather than quadratic softmax caches. To our knowledge, ASWS is the first study to analyze single-shot spectral weight surgery across Gated DeltaNet versus Full Attention layers.</p>
+<p>Table 1 positions ASWS relative to existing weight-modification and adaptation paradigms. ROME [6], MEMIT [7], and AlphaEdit [3] use second-order input covariance statistics to project factual key-value updates into subspaces that minimally perturb existing knowledge. ASWS borrows the geometric principle of covariance-whitened null-space preservation, but replaces localized factual key-value targets with a global contrastive margin sensitivity matrix. SVD-LLM [15] applies truncation-aware data whitening before SVD compression, and LASER [13] shows that selective rank reduction in MLP layers can improve reasoning. Meanwhile, hybrid linear-attention architectures such as Gated DeltaNet [16] (adopted in <code>Qwen3.5</code> at a 3:1 linear-to-full attention ratio [11]) maintain fast-weight associative states rather than quadratic softmax caches. To our knowledge, ASWS is the first study to decompose single-shot spectral weight surgery across Gated DeltaNet versus Full Attention layers within hybrid models.</p>
 
 <div class="table-wrap">
-  <div class="table-caption"><b>Table 1:</b> Comparison of ASWS against related weight editing, compression, steering, and adaptation methods.</div>
+  <div class="table-caption"><b>Table 1:</b> Comparison of ASWS against related weight editing, compression, steering, and adaptation methods. Merged LoRA also incurs zero inference overhead after training, whereas ASWS avoids iterative optimization and optimizer states.</div>
   <table>
     <thead>
       <tr>
@@ -334,13 +342,13 @@ def build_english_html(imgs: dict[str, str]) -> str:
       <tr><td class="left">CAA / Steering [9]</td><td>Activation steering</td><td>Forward pass</td><td>No (runtime hook)</td><td>No</td></tr>
       <tr><td class="left">WSP [14]</td><td>Agentic weight repair</td><td>Frontier LLM loop</td><td>Yes</td><td>Limited</td></tr>
       <tr><td class="left">LoRA [5]</td><td>Task adaptation</td><td>Multi-step AdamW</td><td>Adapter / merge</td><td>Yes</td></tr>
-      <tr class="group-sep"><td class="left"><b>ASWS (Ours)</b></td><td><b>Reasoning + OOD</b></td><td><b>1-pass closed-form</b></td><td><b>Yes (0 params)</b></td><td><b>Yes (analyzed)</b></td></tr>
+      <tr class="group-sep"><td class="left"><b>ASWS (Ours)</b></td><td><b>MC Reasoning + OOD</b></td><td><b>1-pass closed-form</b></td><td><b>Yes (0 opt. states)</b></td><td><b>Yes (analyzed)</b></td></tr>
     </tbody>
   </table>
 </div>
 
 <h2>3. Methodology: ASWS</h2>
-<p>Let <i>W</i><sub>&ell;</sub> &isin; &#8477;<sup><i>d</i><sub>out</sub> &times; <i>d</i><sub>in</sub></sup> denote a residual-writing linear projection at decoder layer &ell; (specifically <code>mlp.down_proj</code>, <code>self_attn.o_proj</code>, or <code>linear_attn.out_proj</code>).</p>
+<p>Let <i>W</i><sub>&ell;</sub> &isin; &#8477;<sup><i>d</i><sub>out</sub> &times; <i>d</i><sub>in</sub></sup> denote a residual-writing linear projection at decoder layer &ell; (specifically <code>mlp.down_proj</code>, <code>self_attn.o_proj</code>, or <code>linear_attn.out_proj</code>). Given a fixed calibration dataset ordering, ASWS is completely deterministic with zero random seed variance.</p>
 
 <h3>3.1 Why Forward-Only Contrastive Covariance Is Directionally Blind</h3>
 <p>A natural first attempt at gradient-free weight editing (which we term CSWS) accumulates the cross-covariance between contrastive hidden-state differences &Delta;<i>y</i><sub>&ell;,<i>i</i></sub> = <i>y</i><sub>&ell;,<i>i</i></sub><sup>+</sup> &minus; <i>y</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup> and input differences &Delta;<i>x</i><sub>&ell;,<i>i</i></sub> = <i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup> &minus; <i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup>.</p>
@@ -362,7 +370,7 @@ def build_english_html(imgs: dict[str, str]) -> str:
 </div>
 <p>The logistic margin weights harder/misclassified examples higher while cancelling shared prompt-format and token-prior gradients between <i>c<sub>i</sub></i><sup>+</sup> and <i>c<sub>i</sub></i><sup>&minus;</sup>.</p>
 
-<p><b>2. Input-Covariance Whitening (Natural-Gradient Projection).</b> During the same forward pass, we record mean-pooled input activations <i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup>, <i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup> &isin; &#8477;<sup><i>d</i><sub>in</sub></sup> entering <i>W</i><sub>&ell;</sub> and accumulate the empirical input covariance, whitening <i>G</i><sub>&ell;</sub> against high-energy input directions:</p>
+<p><b>2. Input-Covariance Whitening (Natural-Gradient Projection).</b> During the same pass, we record mean-pooled input activations <i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup>, <i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup> &isin; &#8477;<sup><i>d</i><sub>in</sub></sup> entering <i>W</i><sub>&ell;</sub> and accumulate the empirical input covariance. Mean-pooling activations across sequence tokens matches the sequence-level log-probability margin objective while keeping covariance accumulation in <i>O</i>(<i>d</i><sub>in</sub><sup>2</sup>) memory without token-length buffer overhead:</p>
 <div class="eq-row">
   <div class="eq-body"><i>C</i><sub>&ell;</sub> = (1 / 2<i>N</i>) &Sigma;<sub><i>i</i>=1..<i>N</i></sub> ( <i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup>(<i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup>)<sup>&top;</sup> + <i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup>(<i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup>)<sup>&top;</sup> ), &nbsp;&nbsp; &lambda;<sub>&ell;</sub> = &rho; &middot; tr(<i>C</i><sub>&ell;</sub>) / <i>d</i><sub>in</sub></div>
   <div class="eq-num">(2)</div>
@@ -372,7 +380,7 @@ def build_english_html(imgs: dict[str, str]) -> str:
   <div class="eq-num">(3)</div>
 </div>
 
-<p><b>3. Spectral Denoising &amp; Scale-Normalized Permanent Update.</b> To suppress rank-1 noise and retain coherent reasoning directions, we take the top-<i>k</i> truncated SVD of <i>M</i><sub>&ell;</sub> = <i>U</i><sub>&ell;</sub>&Sigma;<sub>&ell;</sub><i>V</i><sub>&ell;</sub><sup>&top;</sup> and apply a dimensionless relative Frobenius step &alpha;:</p>
+<p><b>3. Spectral Denoising &amp; Scale-Normalized Permanent Update.</b> To suppress rank-1 noise and retain coherent reasoning directions, we take the top-<i>k</i> truncated SVD of <i>M</i><sub>&ell;</sub> = <i>U</i><sub>&ell;</sub>&Sigma;<sub>&ell;</sub><i>V</i><sub>&ell;</sub><sup>&top;</sup> and apply a dimensionless relative Frobenius step &alpha;. Once the SVD is computed, arbitrary (&alpha;, <i>k</i>) combinations can be evaluated immediately without re-running backward passes:</p>
 <div class="eq-row">
   <div class="eq-body"><i>M&#771;</i><sub>&ell;</sub><sup>(<i>k</i>)</sup> = <i>U</i><sub>&ell;,:<i>k</i></sub> &Sigma;<sub>&ell;,:<i>k</i></sub> <i>V</i><sub>&ell;,:<i>k</i></sub><sup>&top;</sup>, &nbsp;&nbsp;&nbsp; <i>W</i><sub>&ell;</sub> &larr; <i>W</i><sub>&ell;</sub> + &alpha; &middot; (||<i>W</i><sub>&ell;</sub>||<sub>F</sub> / ||<i>M&#771;</i><sub>&ell;</sub><sup>(<i>k</i>)</sup>||<sub>F</sub>) &middot; <i>M&#771;</i><sub>&ell;</sub><sup>(<i>k</i>)</sup></div>
   <div class="eq-num">(4)</div>
@@ -380,14 +388,15 @@ def build_english_html(imgs: dict[str, str]) -> str:
 
 <h2>4. Experimental Setup</h2>
 <p><b>Models and Hardware.</b> We evaluate four open-weight models in <code>bfloat16</code>: (i) <code>Qwen3-0.6B</code> (28 layers, pure Transformer) [10] on an RTX 5060 Laptop GPU (8 GB VRAM); (ii) <code>Qwen3-1.7B</code> (28 layers, pure Transformer) on an ASUS Ascent GX10 (NVIDIA GB10, 121.6 GB unified memory); (iii) <code>Qwen3.5-2B</code> (24 layers: 18 Gated DeltaNet + 6 Full Attention, 3:1 hybrid) [11] on the GX10; and (iv) <code>Qwen3.5-4B</code> (32 layers: 24 Gated DeltaNet + 8 Full Attention, 3:1 hybrid) on the GX10.</p>
-<p><b>Strict Zero-Leakage Protocol and Benchmarks.</b> All ASWS and baseline edits are extracted strictly from <i>N</i> = 250 examples of <code>ARC-Challenge train</code> [1]. Hyperparameters (&alpha;, component group) are selected on <code>ARC-Challenge validation</code> (<i>N</i> = 200). Final evaluation is performed on: (a) full unseen <code>ARC-Challenge test</code> (<i>N</i> = 1,172); (b) 3-tier OOD suite (<i>N</i> = 1,100): <code>OpenBookQA test</code> (<i>N</i> = 500) [8], <code>HellaSwag val</code> (<i>N</i> = 300) [17], and 57-subject <code>MMLU test</code> (<i>N</i> = 300, uniformly strided) [4]; (c) question-text perplexity (<code>Prompt PPL</code>) on 50 validation prompts and exact two-sided paired McNemar tests; and (d) a pure-PyTorch 1-epoch pairwise LoRA baseline (<i>r</i> = 8, lora_alpha = 16, AdamW lr = 10<sup>&minus;4</sup>, grad accum 4) on the exact same 250 <code>ARC-train</code> examples.</p>
+<p><b>Strict Zero-Leakage Protocol and Benchmarks.</b> All ASWS and baseline edits are extracted strictly from <i>N</i> = 250 examples of <code>ARC-Challenge train</code> [1]. Hyperparameters (&alpha;, component group) are selected on <code>ARC-Challenge validation</code> (<i>N</i> = 200). Final evaluation is performed on: (a) full unseen <code>ARC-Challenge test</code> (<i>N</i> = 1,172); (b) 3-tier OOD suite (<i>N</i> = 1,100): <code>OpenBookQA test</code> (<i>N</i> = 500) [8], <code>HellaSwag val</code> (<i>N</i> = 300) [17], and 57-subject strided <code>MMLU test</code> (<i>N</i> = 300, &approx;5 questions per subject) [4], reporting <code>OOD Avg</code> as their unweighted macro mean (noting that <i>N</i> = 300 subsets carry &plusmn;5% finite-sample resolution unless backed by paired significance tests); (c) question-text perplexity (<code>Prompt PPL</code>) on 50 validation prompts and exact two-sided paired McNemar tests strictly on held-out test and OOD sets; and (d) a pure-PyTorch 1-epoch pairwise LoRA baseline (LoRA rank <i>r</i> = 8, lora_alpha = 16, AdamW lr = 10<sup>&minus;4</sup>, grad accum 4) on the exact same 250 <code>ARC-train</code> examples.</p>
 
 <h2>5. Main Results</h2>
 <h3>5.1 Scaling Across Pure and Hybrid Architectures</h3>
-<p>Table 2 and Figure 1 summarize our main results across all four models. ASWS consistently improves both unseen <code>ARC-Challenge</code> test accuracy (<b>+4.52% to +12.62%</b>, all <i>p</i> &lt; 10<sup>&minus;4</sup>) and 3-tier OOD average (<b>+2.16% to +5.40%</b>) across every model scale. In contrast, applying the unwhitened raw 1-shot gradient (<code>Raw Grad</code>) at the identical step size &alpha; catastrophically degrades perplexity (370.6 to 440.9&times;10<sup>6</sup>) and harms OOD accuracy (<b>&minus;0.60% to &minus;10.48%</b> on 0.6B, 1.7B, 2B-<i>r</i>32, and 4B).</p>
+<p>Table 2 and Figure 1 summarize our main results using the single validation-selected configuration per model. ASWS consistently improves both unseen <code>ARC-Challenge</code> test accuracy (<b>+4.52% to +12.62%</b>, all <i>p</i> &lt; 10<sup>&minus;4</sup>) and 3-tier macro OOD average (<b>+2.16% to +5.40%</b>) across every scale. On held-out OOD benchmarks, paired McNemar tests confirm statistically significant gains on <code>OpenBookQA</code> (<i>p</i> = 4.7&times;10<sup>&minus;4</sup> at 2B-<i>k</i>8, <i>p</i> = 3.2&times;10<sup>&minus;5</sup> at 2B-<i>k</i>32, <i>p</i> = 9.6&times;10<sup>&minus;5</sup> at 4B) and <code>MMLU</code> (<i>p</i> = 0.014 at 1.7B, <i>p</i> = 7.2&times;10<sup>&minus;4</sup> at 2B-<i>k</i>8, <i>p</i> = 2.0&times;10<sup>&minus;4</sup> at 4B), while <code>HellaSwag</code> changes remain small and non-significant (<i>p</i> &ge; 0.22).</p>
+<p><b>Role of Covariance Whitening.</b> Comparing ASWS against unwhitened <code>Raw 1-Shot Grad</code> at the identical step size &alpha; clarifies why whitening is essential for <i>spectral stability and fluency preservation</i> rather than being strictly required for accuracy at every operating point. On <code>Qwen3.5-2B</code> at &alpha; = 0.008, <code>Raw Grad</code> achieves higher multiple-choice accuracy (<b>57.00%</b> ARC-test, <b>47.29%</b> OOD Avg) than ASWS (<i>k</i> = 8: 52.82% / 46.29%), but inflates perplexity by +76% (11.19 &rarr; 19.70). Increasing to &alpha; = 0.020 causes <code>Raw Grad</code> to collapse catastrophically (PPL = 4.41&times;10<sup>8</sup>, OOD &minus;4.36%), and across 0.6B, 1.7B, and 4B, <code>Raw Grad</code> consistently explodes perplexity (68.5 to 3877.7) and harms OOD accuracy (&minus;0.60% to &minus;10.48%).</p>
 
 <div class="table-wrap">
-  <div class="table-caption"><b>Table 2:</b> Main scaling and OOD generalization results across four models (<i>r</i> = 8 unless noted). ASWS edits are extracted strictly from 250 <code>ARC-train</code> examples. &dagger;On <code>Qwen3-0.6B</code>, Raw Grad <code>ARC-test</code> was omitted after validation PPL collapsed to 370.6; 0.6B ASWS OOD uses &alpha; = 0.003 (<i>N</i> = 1,100).</div>
+  <div class="table-caption"><b>Table 2:</b> Main scaling and OOD generalization results using the single validation-selected configuration per model (<i>k</i> = 8 for ASWS, <i>r</i> = 8 for LoRA unless noted). <code>OOD Avg</code> is the unweighted macro mean of OBQA (<i>N</i> = 500), HS (<i>N</i> = 300), and MMLU (<i>N</i> = 300). &dagger;On <code>Qwen3-0.6B</code>, Raw Grad <code>ARC-test</code> was omitted after validation PPL collapsed to 370.6.</div>
   <table>
     <thead>
       <tr>
@@ -396,46 +405,48 @@ def build_english_html(imgs: dict[str, str]) -> str:
         <th>ARC-test</th>
         <th>&Delta;ARC</th>
         <th>OBQA</th>
-        <th>MMLU-57</th>
+        <th>HS</th>
+        <th>MMLU</th>
         <th>OOD Avg</th>
         <th>PPL &darr;</th>
       </tr>
     </thead>
     <tbody>
-      <tr><td class="left" rowspan="3"><code>Qwen3-0.6B</code><br><small>(Pure)</small></td><td class="left">Baseline</td><td>33.36%</td><td>&mdash;</td><td>34.80%</td><td>32.00%</td><td>36.04%</td><td>21.78</td></tr>
-      <tr><td class="left">Raw 1-Shot Grad</td><td>&mdash;&dagger;</td><td>&mdash;</td><td>28.80%</td><td>28.00%</td><td>32.38%</td><td class="bad">370.56</td></tr>
-      <tr><td class="left"><b>ASWS (Ours)</b></td><td class="best">40.10%</td><td class="best">+6.74%</td><td class="best">39.20%</td><td class="best">36.33%</td><td class="best">39.07%</td><td>22.08</td></tr>
+      <tr><td class="left" rowspan="3"><code>Qwen3-0.6B</code><br><small>(Pure)</small></td><td class="left">Baseline</td><td>33.36%</td><td>&mdash;</td><td>34.80%</td><td>41.33%</td><td>32.00%</td><td>36.04%</td><td>21.78</td></tr>
+      <tr><td class="left">Raw Grad (&alpha;=0.005)</td><td>&mdash;&dagger;</td><td>&mdash;</td><td>28.80%</td><td>40.33%</td><td>28.00%</td><td>32.38%</td><td class="bad">370.56</td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=8, &alpha;=0.005)</b></td><td class="best">40.10%</td><td class="best">+6.74%</td><td class="best">38.20%</td><td class="best">42.67%</td><td class="best">36.33%</td><td class="best">39.07%</td><td>22.45</td></tr>
 
-      <tr class="group-sep"><td class="left" rowspan="4"><code>Qwen3-1.7B</code><br><small>(Pure)</small></td><td class="left">Baseline</td><td>41.64%</td><td>&mdash;</td><td>40.60%</td><td>38.33%</td><td>40.75%</td><td>17.31</td></tr>
-      <tr><td class="left">Raw 1-Shot Grad</td><td>28.67%</td><td class="bad">&minus;12.97%</td><td>&mdash;</td><td>&mdash;</td><td>30.27%</td><td class="bad">3877.68</td></tr>
-      <tr><td class="left"><b>ASWS (Ours)</b></td><td class="best">46.16%</td><td class="best">+4.52%</td><td class="best">41.40%</td><td class="best">43.67%</td><td class="best">42.91%</td><td>19.70</td></tr>
-      <tr><td class="left">LoRA (1-ep AdamW)</td><td>51.88%</td><td>+10.24%</td><td>45.00%</td><td>46.33%</td><td>44.89%</td><td>15.25</td></tr>
+      <tr class="group-sep"><td class="left" rowspan="4"><code>Qwen3-1.7B</code><br><small>(Pure)</small></td><td class="left">Baseline</td><td>41.64%</td><td>&mdash;</td><td>40.60%</td><td>43.33%</td><td>38.33%</td><td>40.75%</td><td>17.31</td></tr>
+      <tr><td class="left">Raw Grad (&alpha;=0.003)</td><td>28.67%</td><td class="bad">&minus;12.97%</td><td>25.80%</td><td>38.00%</td><td>27.00%</td><td>30.27%</td><td class="bad">3877.68</td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=8, &alpha;=0.003)</b></td><td class="best">46.16%</td><td class="best">+4.52%</td><td class="best">41.40%</td><td class="best">43.67%</td><td class="best">43.67%</td><td class="best">42.91%</td><td>19.70</td></tr>
+      <tr><td class="left">LoRA (<i>r</i>=8, 1-ep)</td><td>51.88%</td><td>+10.24%</td><td>45.00%</td><td>43.33%</td><td>46.33%</td><td>44.89%</td><td>15.25</td></tr>
 
-      <tr class="group-sep"><td class="left" rowspan="6"><code>Qwen3.5-2B</code><br><small>(Hybrid 3:1)</small></td><td class="left">Baseline</td><td>42.24%</td><td>&mdash;</td><td>36.00%</td><td>38.33%</td><td>40.89%</td><td>11.19</td></tr>
-      <tr><td class="left">Raw Grad (&alpha;=0.008)</td><td>57.00%</td><td>+14.76%</td><td>44.20%</td><td>46.00%</td><td>47.29%</td><td>19.70</td></tr>
-      <tr><td class="left">Raw Grad (&alpha;=0.020)</td><td>42.58%</td><td>+0.34%</td><td>33.60%</td><td>34.67%</td><td>36.53%</td><td class="bad">4.41&times;10<sup>8</sup></td></tr>
-      <tr><td class="left"><b>ASWS (<i>r</i>=8, &alpha;=0.008)</b></td><td class="best">52.82%</td><td class="best">+10.58%</td><td class="best">43.20%</td><td class="best">46.33%</td><td class="best">46.29%</td><td class="best">12.15</td></tr>
-      <tr><td class="left"><b>ASWS (<i>r</i>=32, &alpha;=0.020)</b></td><td class="best">54.86%</td><td class="best">+12.62%</td><td class="best">45.20%</td><td>42.33%</td><td class="best">45.62%</td><td>16.33</td></tr>
-      <tr><td class="left">LoRA (1-ep AdamW)</td><td>61.35%</td><td>+19.11%</td><td>49.40%</td><td>50.67%</td><td>50.02%</td><td>10.99</td></tr>
+      <tr class="group-sep"><td class="left" rowspan="6"><code>Qwen3.5-2B</code><br><small>(Hybrid 3:1)</small></td><td class="left">Baseline</td><td>42.24%</td><td>&mdash;</td><td>36.00%</td><td>48.33%</td><td>38.33%</td><td>40.89%</td><td>11.19</td></tr>
+      <tr><td class="left">Raw Grad (&alpha;=0.008)</td><td>57.00%</td><td>+14.76%</td><td>44.20%</td><td>51.67%</td><td>46.00%</td><td>47.29%</td><td>19.70</td></tr>
+      <tr><td class="left">Raw Grad (&alpha;=0.020)</td><td>42.58%</td><td>+0.34%</td><td>33.60%</td><td>41.33%</td><td>34.67%</td><td>36.53%</td><td class="bad">4.41&times;10<sup>8</sup></td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=8, &alpha;=0.008)</b></td><td class="best">52.82%</td><td class="best">+10.58%</td><td class="best">43.20%</td><td class="best">49.33%</td><td class="best">46.33%</td><td class="best">46.29%</td><td class="best">12.15</td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=32, &alpha;=0.020)</b></td><td class="best">54.86%</td><td class="best">+12.62%</td><td class="best">45.20%</td><td class="best">49.33%</td><td>42.33%</td><td class="best">45.62%</td><td>16.33</td></tr>
+      <tr><td class="left">LoRA (<i>r</i>=8, 1-ep)</td><td>61.35%</td><td>+19.11%</td><td>49.40%</td><td>50.00%</td><td>50.67%</td><td>50.02%</td><td>10.99</td></tr>
 
-      <tr class="group-sep"><td class="left" rowspan="4"><code>Qwen3.5-4B</code><br><small>(Hybrid 3:1)</small></td><td class="left">Baseline</td><td>52.22%</td><td>&mdash;</td><td>41.20%</td><td>43.67%</td><td>47.51%</td><td>9.81</td></tr>
-      <tr><td class="left">Raw 1-Shot Grad</td><td>57.42%</td><td>+5.20%</td><td>&mdash;</td><td>&mdash;</td><td>46.91%</td><td class="bad">68.49</td></tr>
-      <tr><td class="left"><b>ASWS (Ours)</b></td><td class="best">63.82%</td><td class="best">+11.60%</td><td class="best">48.00%</td><td class="best">53.33%</td><td class="best">52.55%</td><td class="best">10.73</td></tr>
-      <tr><td class="left">LoRA (1-ep AdamW)</td><td>75.68%</td><td>+23.46%</td><td>57.80%</td><td>57.00%</td><td>58.60%</td><td>9.84</td></tr>
+      <tr class="group-sep"><td class="left" rowspan="4"><code>Qwen3.5-4B</code><br><small>(Hybrid 3:1)</small></td><td class="left">Baseline</td><td>52.22%</td><td>&mdash;</td><td>41.20%</td><td>57.67%</td><td>43.67%</td><td>47.51%</td><td>9.81</td></tr>
+      <tr><td class="left">Raw Grad (&alpha;=0.005)</td><td>57.42%</td><td>+5.20%</td><td>46.40%</td><td>52.00%</td><td>42.33%</td><td>46.91%</td><td class="bad">68.49</td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=8, &alpha;=0.005)</b></td><td class="best">63.82%</td><td class="best">+11.60%</td><td class="best">48.00%</td><td>56.33%</td><td class="best">53.33%</td><td class="best">52.55%</td><td class="best">10.73</td></tr>
+      <tr><td class="left">LoRA (<i>r</i>=8, 1-ep)</td><td>75.68%</td><td>+23.46%</td><td>57.80%</td><td>61.00%</td><td>57.00%</td><td>58.60%</td><td>9.84</td></tr>
     </tbody>
   </table>
 </div>
 
 <figure>
   <img src="{imgs['fig1_scaling_and_ood']}" alt="Scaling and OOD Generalization">
-  <figcaption><b>Figure 1:</b> Scaling across pure (<code>Qwen3-0.6B/1.7B</code>) and 3:1 hybrid (<code>Qwen3.5-2B/4B</code>) models on (a) unseen <code>ARC-Challenge</code> test (<i>N</i> = 1,172) and (b) 3-tier OOD average (<i>N</i> = 1,100). ASWS consistently improves both in-domain and OOD accuracy while preserving fluency across all scales, whereas Raw 1-Shot Grad behaves unstably&mdash;degrading OOD accuracy on 0.6B, 1.7B, and 4B, and nearly doubling PPL to 19.7 on 2B (<i>r</i> = 8) before collapsing at larger step sizes.</figcaption>
+  <figcaption><b>Figure 1:</b> Scaling across pure (<code>Qwen3-0.6B/1.7B</code>) and 3:1 hybrid (<code>Qwen3.5-2B/4B</code>) models on (a) unseen <code>ARC-Challenge</code> test (<i>N</i> = 1,172) and (b) 3-tier macro OOD average (<i>N</i> = 1,100). ASWS consistently improves both in-domain and OOD accuracy while preserving fluency across all scales, whereas Raw 1-Shot Grad behaves unstably&mdash;degrading OOD accuracy on 0.6B, 1.7B, and 4B, and nearly doubling PPL to 19.7 on 2B (<i>k</i> = 8) before collapsing at larger step sizes.</figcaption>
 </figure>
 
-<h3>5.2 Hybrid Gated DeltaNet vs. Pure Transformer Editability</h3>
-<p>Comparing size-matched models with nearly identical baseline performance&mdash;pure Transformer <code>Qwen3-1.7B</code> (41.64% ARC-test, 38.33% MMLU) vs. hybrid <code>Qwen3.5-2B</code> (42.24% ARC-test, 38.33% MMLU)&mdash;reveals a striking architectural difference: <code>Qwen3.5-2B</code> achieves <b>2.3&times; larger</b> single-shot test gain (<b>+10.58%</b> vs. +4.52%) and <b>2.5&times; lower</b> perplexity drift (+0.96 vs. +2.39 PPL).</p>
+<h3>5.2 Hybrid Component Decomposition</h3>
+<p>Empirically comparing size-matched models with similar baseline accuracy&mdash;pure Transformer <code>Qwen3-1.7B</code> (41.64% ARC-test, 38.33% MMLU) versus hybrid <code>Qwen3.5-2B</code> (42.24% ARC-test, 38.33% MMLU)&mdash;we observe a 2.3&times; larger single-shot test gain on <code>Qwen3.5-2B</code> (<b>+10.58%</b> vs. +4.52%) alongside lower perplexity drift (+0.96 vs. +2.39 PPL). Because these two models come from different release generations and pretraining recipes, cross-model differences remain an empirical observation rather than causal architectural proof.</p>
+<p>To isolate architectural behavior cleanly without cross-model confounders, Table 3 and Figure 2 decompose layer groups <i>within</i> the same <code>Qwen3.5-2B</code> and <code>Qwen3.5-4B</code> models: (1) <b>Zero-Degradation DeltaNet Surgery:</b> editing Gated DeltaNet <code>linear_attn.out_proj</code> layers alone yields <b>+8.00%</b> validation gain on 2B (matching <code>full_attn_all</code> at +8.00%) and <b>+8.50%</b> on 4B (exceeding <code>full_attn_all</code> at +6.00%), with negligible perplexity change (&Delta;PPL = &minus;0.009 on both); and (2) <b>Directional Asymmetry:</b> reversing the sign (&alpha; = &minus;0.005) drops validation accuracy across every group (up to <b>&minus;26.00%</b> on <code>Qwen3.5-4B</code>), confirming directional asymmetry in contrast to symmetric CSWS (Proposition 1).</p>
 
 <div class="table-wrap">
-  <div class="table-caption"><b>Table 3:</b> Component-level ablation on 3:1 hybrid <code>Qwen3.5</code> models (<code>ARC-val</code>, <i>N</i> = 200). Editing Gated DeltaNet <code>linear_attn.out_proj</code> layers alone yields +8.00% to +8.50% gains while <i>improving</i> perplexity.</div>
+  <div class="table-caption"><b>Table 3:</b> Within-model component-level ablation on 3:1 hybrid <code>Qwen3.5</code> models (exploratory <code>ARC-val</code>, <i>N</i> = 200). Editing Gated DeltaNet <code>linear_attn.out_proj</code> layers alone yields +8.00% to +8.50% validation gains with negligible perplexity drift (&Delta;PPL = &minus;0.009).</div>
   <table>
     <thead>
       <tr>
@@ -459,40 +470,65 @@ def build_english_html(imgs: dict[str, str]) -> str:
   </table>
 </div>
 
-<p>Table 3 and Figure 2 decompose the hybrid stack. Two findings stand out: (1) <b>Zero-PPL-Cost DeltaNet Surgery:</b> editing <code>linear_attn.out_proj</code> alone improves <code>ARC-val</code> by <b>+8.00%</b> (<i>p</i> = 0.0052) on 2B and <b>+8.50%</b> (<i>p</i> = 0.0015) on 4B while slightly <i>reducing</i> prompt perplexity (&Delta;PPL = &minus;0.009 on both); and (2) <b>Causal Sensitivity:</b> reversing the sign (&alpha; = &minus;0.005) drops accuracy by up to <b>&minus;26.00%</b> on <code>Qwen3.5-4B</code> (a 36.0-point causal swing between +&alpha; and &minus;&alpha;, <i>p</i> = 0.0), confirming that ASWS identifies a genuine reasoning subspace rather than random perturbation.</p>
-
 <figure>
   <img src="{imgs['fig2_hybrid_deltanet_ablation']}" alt="Hybrid Component Decomposition">
-  <figcaption><b>Figure 2:</b> Hybrid component decomposition on <code>Qwen3.5-2B</code> and <code>Qwen3.5-4B</code>. Every component exhibits strong +&alpha; gains and &minus;&alpha; causal drops, with Gated DeltaNet (<code>linear_attn.out_proj</code>) achieving +8.0% to +8.5% gains at zero perplexity cost.</figcaption>
+  <figcaption><b>Figure 2:</b> Within-model hybrid component decomposition on <code>Qwen3.5-2B</code> and <code>Qwen3.5-4B</code>. Every component exhibits strong +&alpha; gains and &minus;&alpha; directional drops, with Gated DeltaNet (<code>linear_attn.out_proj</code>) achieving +8.0% to +8.5% gains with negligible perplexity drift.</figcaption>
 </figure>
 
-<h3>5.3 Fluency Preservation and Comparison vs. 1-Epoch LoRA</h3>
-<p>Figure 3 plots validation accuracy gain against log perplexity drift log<sub>10</sub>(PPL / PPL<sub>base</sub>). ASWS remains tightly clustered near zero fluency drift across all scales and ranks, whereas unwhitened raw gradients rapidly destabilize the language model (e.g., PPL = 440.9&times;10<sup>6</sup> on <code>Qwen3.5-2B</code> at <i>r</i> = 32, &alpha; = 0.020).</p>
-<p>Against 1-epoch pairwise LoRA (62 AdamW steps on the same 250 <code>ARC-train</code> examples): on <code>Qwen3-0.6B</code> (500-question OOD subset), ASWS outperforms 1-epoch LoRA in speed (139.1s vs. 404.0s, <b>2.9&times; faster</b>), <code>ARC-val</code> (41.00% vs. 40.00%), and OOD average (39.78% vs. 38.55%, with <code>MMLU-57</code> reaching 37.33%, <i>p</i> = 0.0414). On larger models (1.7B, 2B, 4B), multi-step AdamW LoRA reaches a higher accuracy ceiling (e.g., 75.68% vs. 63.82% on <code>Qwen3.5-4B</code>), while single-shot ASWS captures roughly half to two-thirds of the LoRA gain in a single closed-form linear update with zero added parameters.</p>
+<h3>5.3 Fluency, Compute Cost, and Comparison vs. 1-Epoch LoRA</h3>
+<p>Figure 3 plots validation accuracy gain against log perplexity drift log<sub>10</sub>(PPL / PPL<sub>base</sub>). ASWS remains clustered near zero fluency drift across all scales and ranks, whereas unwhitened raw gradients destabilize the language model at larger step sizes. Table 4 reports exact hyperparameters and wall-clock runtimes across all models against 1-epoch pairwise LoRA (62 AdamW steps on the same 250 <code>ARC-train</code> examples).</p>
+<ul>
+  <li><b>Accuracy &amp; Fluency Tradeoff:</b> Merged LoRA also adds zero runtime parameters, and on larger models (1.7B, 2B, 4B) 1-epoch AdamW LoRA achieves higher test accuracy (e.g., 75.68% vs. 63.82% on 4B) and lower PPL (9.84 vs. 10.73). Single-shot ASWS captures roughly half to two-thirds of LoRA's gain in a single closed-form linear update without AdamW optimizer states.</li>
+  <li><b>Memory &amp; Wall-Clock Runtime:</b> On an 8 GB laptop GPU (<code>Qwen3-0.6B</code>), ASWS finishes in <b>139.1s</b> (<b>2.9&times; faster</b> than LoRA's 404.0s) and edges out LoRA on the matched 500-item OOD runner subset (39.78% vs. 38.55%, <i>p</i> = 0.0414 on <code>MMLU</code>, distinct from the full <i>N</i> = 1,100 OOD evaluation in Table 2). On the 121 GB GX10, our unoptimized reference implementation computes full <code>float32</code> dense SVD across all candidate groups (317.6s&ndash;859.6s), taking longer than single-group <code>bfloat16</code> LoRA (45.6s&ndash;113.2s); replacing dense SVD with randomized truncated SVD (<code>torch.svd_lowrank</code>) on a single selected group would eliminate most of that spectral overhead.</li>
+</ul>
+
+<div class="table-wrap">
+  <div class="table-caption"><b>Table 4:</b> Exact hyperparameters, hardware, and wall-clock runtime comparison for reproducibility (all ASWS runs are deterministic with &rho; = 0.2, <i>N</i><sub>train</sub> = 250). LoRA trains for 1 epoch of AdamW (<i>r</i> = 8, lr = 10<sup>&minus;4</sup>) on the same target group.</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="left">Model</th>
+        <th class="left">Hardware</th>
+        <th class="left">Target Group</th>
+        <th>ASWS (<i>k</i>, &alpha;)</th>
+        <th>ASWS Time (Col + SVD)</th>
+        <th>LoRA Time</th>
+        <th>LoRA Params</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="left"><code>Qwen3-0.6B</code></td><td class="left">RTX 5060 (8 GB)</td><td class="left"><code>mlp_all</code></td><td>(8, 0.005)</td><td class="best">139.1s (124.8 + 14.4)</td><td>404.0s</td><td>0.92M</td></tr>
+      <tr><td class="left"><code>Qwen3-1.7B</code></td><td class="left">GX10 (121 GB)</td><td class="left"><code>all_residual</code></td><td>(8, 0.003)</td><td>343.7s (232.8 + 110.9)</td><td>45.6s</td><td>2.75M</td></tr>
+      <tr><td class="left"><code>Qwen3.5-2B</code></td><td class="left">GX10 (121 GB)</td><td class="left"><code>mlp_linear_attn</code></td><td>(8, 0.008)</td><td>317.6s (223.6 + 94.0)</td><td>58.2s</td><td>1.18M</td></tr>
+      <tr><td class="left"><code>Qwen3.5-2B</code></td><td class="left">GX10 (121 GB)</td><td class="left"><code>mlp_all</code></td><td>(32, 0.020)</td><td>271.6s (195.3 + 76.3)</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr><td class="left"><code>Qwen3.5-4B</code></td><td class="left">GX10 (121 GB)</td><td class="left"><code>all_residual</code></td><td>(8, 0.005)</td><td>859.6s (554.6 + 305.0)</td><td>113.2s</td><td>4.72M</td></tr>
+    </tbody>
+  </table>
+</div>
 
 <figure class="narrow">
   <img src="{imgs['fig3_fluency_pareto']}" alt="Accuracy vs Fluency Pareto">
-  <figcaption><b>Figure 3:</b> Accuracy gain vs. fluency drift across all four models. ASWS stays inside the safe fluency regime (PPL &le; 1.8&times; base) while Raw 1-Shot Grad triggers catastrophic perplexity explosions.</figcaption>
+  <figcaption><b>Figure 3:</b> Accuracy gain vs. fluency drift across all four models. ASWS stays inside the safe fluency regime (PPL &le; 1.8&times; base) while Raw 1-Shot Grad triggers catastrophic perplexity explosions at larger step sizes.</figcaption>
 </figure>
 
 <h2>6. Diagnostic Ablations and Regime Boundary</h2>
 <p>Figure 4 summarizes our controlled ablations on <code>Qwen3-0.6B</code>:</p>
 <ol>
   <li><b>Symmetric CSWS vs. ASWS:</b> Forward-only linear cross-covariance yields +1.5% for both +&alpha; and &minus;&alpha; on <code>ARC-val</code>, confirming Proposition 1.</li>
-  <li><b>Contrastive vs. Non-Contrastive SFT on Open-Ended CoT:</b> Applying single-shot whitened surgery using only positive <code>GSM8K</code> solutions (log <i>P</i>(<i>y</i><sup>+</sup> | <i>q</i>) without a negative contrast) collapses <code>GSM8K</code> (<i>N</i> = 40) from <b>42.50% to 5.00%</b>, shrinking generation time from 205.8s to 16.6s as the dominant singular vector triggers immediate <code>&lt;eos&gt;</code> emission. Unwhitened raw gradient collapses <code>GSM8K</code> (<i>N</i> = 30) to <b>0.00%</b> via repetition loops.</li>
-  <li><b>On-Policy Contrastive <code>GSM8K-200</code> Regime Boundary:</b> Collecting 56 on-policy mistake pairs (<i>y</i><sup>+</sup>, <i>y</i><sup>&minus;</sup>) from 100 <code>GSM8K</code> training problems (omitting <code>&lt;eos&gt;</code>) eliminates premature stopping and preserves exact accuracy on 200 unseen <code>GSM8K</code> test problems (<b>49.50%</b> baseline vs. <b>49.50%</b> ASWS; McNemar: 29 fixed, 29 broken, <i>p</i> = 1.0) while reducing total generation time by <b>25.7%</b> (1124.2s &rarr; 835.2s). This establishes a clear regime boundary: single-shot linear weight surgery excels at calibrating discriminative decision boundaries (<code>ARC</code>, <code>OpenBookQA</code>, <code>MMLU</code>) and pruning verbose generation, whereas 150+ token nonlinear autoregressive arithmetic chains require multi-step iterative updates or RL.</li>
+  <li><b>Contrastive vs. Non-Contrastive SFT on Open-Ended CoT:</b> Applying single-shot whitened surgery using only positive <code>GSM8K</code> [2] solutions (log <i>P</i>(<i>y</i><sup>+</sup> | <i>q</i>) without a negative contrast) collapses <code>GSM8K</code> (<i>N</i> = 40) from <b>42.50% to 5.00%</b>, shrinking generation time from 205.8s to 16.6s as the dominant singular vector triggers immediate <code>&lt;eos&gt;</code> emission. Unwhitened raw gradient collapses <code>GSM8K</code> (<i>N</i> = 30) to <b>0.00%</b> via repetition loops.</li>
+  <li><b>On-Policy Contrastive <code>GSM8K-200</code> Regime Boundary:</b> Collecting 56 on-policy mistake pairs (<i>y</i><sup>+</sup>, <i>y</i><sup>&minus;</sup>) from 100 <code>GSM8K</code> training problems (omitting <code>&lt;eos&gt;</code>) eliminates premature stopping and preserves exact accuracy on 200 unseen <code>GSM8K</code> test problems (<b>49.50%</b> baseline vs. <b>49.50%</b> ASWS; McNemar: 29 fixed, 29 broken, <i>p</i> = 1.0) while reducing total generation time by <b>25.7%</b> (1124.2s &rarr; 835.2s). This establishes a clear empirical regime boundary: single-shot linear weight surgery excels at calibrating discriminative multiple-choice decision boundaries (<code>ARC</code>, <code>OpenBookQA</code>, <code>MMLU</code>) and pruning verbose generation, whereas 150+ token nonlinear autoregressive arithmetic chains require multi-step iterative updates or RL.</li>
 </ol>
 
 <figure>
   <img src="{imgs['fig4_diagnostic_ablations']}" alt="Diagnostic Ablations and Regime Boundary">
-  <figcaption><b>Figure 4:</b> (a) Diagnostic ablations on <code>Qwen3-0.6B</code> showing why both two-sided contrast and covariance whitening are required. (b) Regime boundary comparing discriminative/OOD tasks against 200-problem autoregressive <code>GSM8K</code> CoT.</figcaption>
+  <figcaption><b>Figure 4:</b> (a) Diagnostic ablations on <code>Qwen3-0.6B</code> showing why two-sided contrast and covariance whitening are required for stability. (b) Empirical regime boundary comparing discriminative/OOD tasks (&alpha; = 0.005) against 200-problem autoregressive <code>GSM8K</code> CoT.</figcaption>
 </figure>
 
 <h2>7. Limitations and Future Work</h2>
-<p>First, single-shot ASWS is a linear rank-<i>k</i> perturbation; while highly effective for discriminative reasoning and OOD transfer, multi-step autoregressive math (<code>GSM8K-200</code>) hits a zero-net-gain regime boundary, motivating <i>iterative</i> multi-round ASWS (3&ndash;5 small steps with refreshed on-policy negatives) as immediate future work. Second, our experiments focus on <code>Qwen3</code> and <code>Qwen3.5</code>; validating ASWS on additional families such as <code>Llama-3.2</code> and <code>Gemma-3</code> (for which our runner already provides native support) will further strengthen cross-family generality. Finally, incorporating a general-domain multilingual anchor covariance into <i>C</i><sub>&ell;</sub> may eliminate minor open-ended regressions on non-English prompts.</p>
+<p>First, our main gains are evaluated via length-normalized log-probability scoring on multiple-choice benchmarks, where both ASWS and pairwise LoRA optimize discriminative answer calibration; comparing ASWS directly against inference-time calibration (contextual calibration, few-shot prompting), CAA steering [9], LASER [13], and norm-matched random rank-<i>k</i> control directions is an important next step. Second, single-shot ASWS is a linear rank-<i>k</i> perturbation: multi-step autoregressive math (<code>GSM8K-200</code>) hits a zero-net-gain regime boundary, motivating <i>iterative</i> multi-round ASWS (3&ndash;5 small steps with refreshed on-policy negatives). Third, our experiments focus on <code>Qwen3</code> and <code>Qwen3.5</code>; validating ASWS on non-Qwen families such as <code>Llama-3.2</code> and <code>Gemma-3</code> (for which our runner already provides native support) will establish cross-family generality. Finally, replacing full <code>float32</code> SVD with randomized low-rank SVD (<code>torch.svd_lowrank</code>) will substantially accelerate single-shot surgery on 2B&ndash;4B+ models.</p>
 
 <h2>8. Conclusion</h2>
-<p>We presented <b>ASWS</b>, a single-shot closed-form weight surgery method that combines hard-negative pairwise-margin sensitivity, input-covariance whitening, and top-<i>k</i> SVD denoising. Across 0.6B&ndash;4B pure and 3:1 hybrid models, ASWS delivers +4.52% to +12.62% unseen <code>ARC-Challenge</code> test gains and +2.16% to +5.40% OOD transfer without training loops or inference overhead, while revealing that Gated DeltaNet layers in hybrid architectures can be edited for +8.0% to +8.5% reasoning gains at zero perplexity cost.</p>
+<p>We presented <b>ASWS</b>, a deterministic single-shot closed-form weight surgery method that combines hard-negative pairwise-margin sensitivity, input-covariance whitening, and top-<i>k</i> SVD denoising. Across 0.6B&ndash;4B pure and 3:1 hybrid models, ASWS delivers +4.52% to +12.62% unseen <code>ARC-Challenge</code> test gains and +2.16% to +5.40% macro OOD transfer without iterative training loops or optimizer state overhead, while demonstrating that Gated DeltaNet layers in hybrid architectures can be edited for +8.0% to +8.5% validation gains with negligible perplexity drift.</p>
 
 <h2>References</h2>
 {REFS_HTML}
@@ -538,26 +574,26 @@ def build_turkish_html(imgs: dict[str, str]) -> str:
 
 <div class="abstract-box">
   <div class="abs-title">Özet (Abstract)</div>
-  Küçük dil modellerinin (SLM, 0.6B&ndash;4B parametre) akıl yürütme doğruluğunu artırmak için yaygın olarak kullanılan pekiştirmeli öğrenme (RL) veya adaptör tabanlı ince ayar (LoRA/SFT) yöntemleri çok adımlı optimizasyon döngüleri gerektirir ve görev-dışı (OOD) unutma riski taşır. Bu çalışmada, eğitim epoch'u veya çıkarım anı ek maliyeti olmadan, doğrudan önceden eğitilmiş ağırlıklara yapılan tek bir kapalı-form müdahalenin muhakemeyi kalıcı olarak iyileştirip iyileştiremeyeceğini araştırıyoruz. Zorlayıcı yanlış seçenek (hard-negative) ikili marj duyarlılığını (<i>G</i><sub>&ell;</sub>) çıkaran, bunu düzenlileştirilmiş giriş aktivasyon kovaryansının tersiyle (<i>C</i><sub>&ell;</sub> + &lambda;<sub>&ell;</sub><i>I</i>)<sup>&minus;1</sup> beyazlatan ve ilk <i>k</i> tekil değer ayrışımı (SVD) güncellemesini doğrudan artık-yol projeksiyonlarına uygulayan tek geçişli <b>Asimetrik Spektral Beyazlatmalı Ağırlık Cerrahisi (ASWS)</b> yöntemini öneriyoruz. Saf Transformer (<code>Qwen3-0.6B</code>, <code>Qwen3-1.7B</code>) ve 3:1 hibrit Gated DeltaNet (<code>Qwen3.5-2B</code>, <code>Qwen3.5-4B</code>) mimarilerini kapsayan dört modelde, yalnızca 250 <code>ARC-Challenge</code> eğitim örneğinden hesaplanan ASWS; hiç görülmemiş 1.172 soruluk <code>ARC-Challenge</code> test setinde anlamlı artışlar (<b>+%4.52 ila +%12.62</b>, McNemar <i>p</i> &lt; 10<sup>&minus;4</sup> &ndash; 10<sup>&minus;6</sup>) sağlarken, üç farklı alan-dışı testte (<code>OpenBookQA</code>, <code>HellaSwag</code>, <code>MMLU-57</code>) ortalama <b>+%2.16 ila +%5.40</b> pozitif transfer göstermiştir. Ayrıca hibrit lineer-dikkat modellerinde önemli bir mimari düzenlenebilirlik avantajı keşfedilmiştir: yalnızca Gated DeltaNet çıkış projeksiyonlarına (<code>linear_attn.out_proj</code>) müdahale etmek <code>Qwen3.5-2B</code>'de <b>+%8.00</b> ve <code>Qwen3.5-4B</code>'de <b>+%8.50</b> doğrulama artışı sağlarken aynı anda akıcılığı (perplexity) bile <i>iyileştirmiştir</i> (&Delta;PPL = &minus;0.009). Son olarak teşhis ablasyonlarımız, kovaryans beyazlatmanın, spektral filtrelemenin ve çift taraflı kontrastın neden matematiksel olarak zorunlu olduğunu göstermekte ve 200 soruluk <code>GSM8K</code> adım adım çözüm üretimindeki lineer rejim sınırını ortaya koymaktadır.
+  Küçük dil modellerinin (SLM, 0.6B&ndash;4B parametre) ayırt edici muhakeme doğruluğunu artırmak için yaygın olarak kullanılan pekiştirmeli öğrenme (RL) veya adaptör tabanlı ince ayar (LoRA/SFT) yöntemleri çok adımlı optimizasyon döngüleri ve optimizer durum belleği gerektirir. Bu çalışmada, eğitim epoch'u veya optimizer belleği olmadan, doğrudan önceden eğitilmiş ağırlıklara yapılan tek bir kapalı-form müdahalenin çoktan seçmeli muhakemeyi ve yanıt kalibrasyonunu kalıcı olarak iyileştirip iyileştiremeyeceğini araştırıyoruz. Zorlayıcı yanlış seçenek (hard-negative) ikili marj duyarlılığını (<i>G</i><sub>&ell;</sub>) çıkaran, bunu düzenlileştirilmiş giriş aktivasyon kovaryansının tersiyle (<i>C</i><sub>&ell;</sub> + &lambda;<sub>&ell;</sub><i>I</i>)<sup>&minus;1</sup> beyazlatan ve ilk <i>k</i> tekil değer ayrışımı (SVD) güncellemesini doğrudan artık-yol projeksiyonlarına uygulayan deterministik tek geçişli <b>Asimetrik Spektral Beyazlatmalı Ağırlık Cerrahisi (ASWS)</b> yöntemini öneriyoruz. Saf Transformer (<code>Qwen3-0.6B</code>, <code>Qwen3-1.7B</code>) ve 3:1 hibrit Gated DeltaNet (<code>Qwen3.5-2B</code>, <code>Qwen3.5-4B</code>) mimarilerini kapsayan dört modelde, yalnızca 250 <code>ARC-Challenge</code> eğitim örneğinden hesaplanan ASWS; hiç görülmemiş 1.172 soruluk <code>ARC-Challenge</code> test setinde anlamlı artışlar (<b>+%4.52 ila +%12.62</b>, McNemar <i>p</i> &lt; 10<sup>&minus;4</sup> &ndash; 10<sup>&minus;6</sup>) sağlarken, üç farklı alan-dışı testte (<code>OpenBookQA</code>, <code>HellaSwag</code>, <code>MMLU</code>) makro ortalama <b>+%2.16 ila +%5.40</b> pozitif transfer göstermiştir. Hibrit lineer-dikkat modelleri içinde yalnızca Gated DeltaNet çıkış projeksiyonlarına (<code>linear_attn.out_proj</code>) müdahale etmek <code>Qwen3.5-2B</code>'de <b>+%8.00</b> ve <code>Qwen3.5-4B</code>'de <b>+%8.50</b> doğrulama artışı sağlarken akıcılığı ihmal edilebilir düzeyde korumuştur (&Delta;PPL = &minus;0.009). Son olarak teşhis ablasyonlarımız, kovaryans beyazlatmanın adım boyutları boyunca spektral kararlılık ve akıcılık koruması için neden gerekli olduğunu göstermekte ve 200 soruluk <code>GSM8K</code> adım adım çözüm üretimindeki lineer rejim sınırını ortaya koymaktadır.
 </div>
 
 <h2>1. Giriş</h2>
-<p>0.6B&ndash;4B parametre aralığındaki küçük dil modelleri (SLM) uç cihazlarda ve yerel iş istasyonlarında giderek daha fazla kullanılmaktadır; ancak muhakeme güvenilirlikleri büyük modellere kıyasla geride kalmaktadır. İnce ayar (SFT), LoRA [5], Doğrudan Tercih Optimizasyonu (DPO) [12] veya çevrimiçi RL gibi standart eğitim sonrası yöntemler yinelemeli gradyan optimizasyonu gerektirir ve sıklıkla genel dil akıcılığı pahasına dar alan kazanımları üretir.</p>
-<p>İlgi çekici bir alternatif, <i>doğrudan ağırlık cerrahisidir</i>: yinelemeli eğitim döngüleri veya çıkarım anı adaptör ek yükü olmadan mevcut ağırlık matrislerine tek bir kalıcı &Delta;<i>W</i><sub>&ell;</sub> düzeltmesi uygulamak. Literatürdeki ROME [6], MEMIT [7] ve AlphaEdit [3] gibi yöntemler genel muhakeme yerine tekil olgusal hafıza düzenlemeyi hedeflerken; SVD-LLM [15] ve LASER [13] gibi yöntemler ağırlık sıkıştırma/budama odaklıdır. Yakın tarihli Weight-Space Programming (WSP) [14] yaklaşımı ise büyük bir ajan LLM'in küçük model ağırlıklarını inceleyip yeniden yazabileceğini göstermiş, ancak pahalı bir dış ajan döngüsüne dayanmıştır.</p>
-<p>Bu makalede şu temel soruyu soruyoruz: <i>Tam otomatik, tek-seferlik kapalı-form bir spektral güncelleme, yinelemeli eğitim olmadan küçük ve hibrit dil modellerinde genel muhakemeyi doğrudan artırabilir mi; ayrıca hibrit Gated DeltaNet katmanları standart Softmax Dikkat katmanlarına kıyasla nasıl yanıt verir?</i></p>
+<p>0.6B&ndash;4B parametre aralığındaki küçük dil modelleri (SLM) uç cihazlarda ve yerel iş istasyonlarında giderek daha fazla kullanılmaktadır; ancak ayırt edici muhakeme güvenilirlikleri büyük modellere kıyasla geride kalmaktadır. İnce ayar (SFT), LoRA [5], Doğrudan Tercih Optimizasyonu (DPO) [12] veya çevrimiçi RL gibi standart eğitim sonrası yöntemler yinelemeli gradyan optimizasyonu, AdamW optimizer durum belleği ve çok adımlı hiperparametre ayarı gerektirir.</p>
+<p>İlgi çekici bir alternatif, <i>doğrudan ağırlık cerrahisidir</i>: yinelemeli eğitim döngüleri veya optimizer belleği olmadan mevcut ağırlık matrislerine tek bir kalıcı &Delta;<i>W</i><sub>&ell;</sub> düzeltmesi uygulamak. Literatürdeki ROME [6], MEMIT [7] ve AlphaEdit [3] gibi yöntemler geniş ayırt edici muhakeme yerine tekil olgusal hafıza düzenlemeyi hedeflerken; SVD-LLM [15] ve LASER [13] ağırlık sıkıştırma/budama odaklıdır. Yakın tarihli Weight-Space Programming (WSP) [14] yaklaşımı ise büyük bir ajan LLM'in küçük model ağırlıklarını inceleyip yeniden yazabileceğini göstermiş, ancak pahalı bir dış ajan döngüsüne dayanmıştır.</p>
+<p>Bu makalede şu temel soruyu soruyoruz: <i>Tam otomatik, tek-seferlik kapalı-form bir spektral güncelleme, yinelemeli eğitim olmadan küçük ve hibrit dil modellerinde ayırt edici muhakeme ve yanıt kalibrasyonunu doğrudan artırabilir mi; ayrıca aynı model içinde hibrit Gated DeltaNet katmanları Softmax Dikkat katmanlarına kıyasla nasıl yanıt verir?</i></p>
 <p>Önerdiğimiz <b>ASWS</b> yönteminin dört model (<code>Qwen3-0.6B</code>, <code>Qwen3-1.7B</code>, <code>Qwen3.5-2B</code>, <code>Qwen3.5-4B</code>) üzerindeki başlıca katkıları şunlardır:</p>
 <ol>
-  <li><b>Tek-Seferlik Kapalı-Form Muhakeme Cerrahisi:</b> ASWS, zorlayıcı yanlış seçenek (hard-negative) kontrastif marj duyarlılığını giriş kovaryans beyazlatması ve ilk-<i>k</i> SVD gürültü gidermeyle birleştirir; sıfır ek parametre ve sıfır çıkarım gecikmesiyle hiç görülmemiş <code>ARC-Challenge</code> test setinde (<i>N</i> = 1.172) <b>+%4.52 ila +%12.62</b> artış sağlar.</li>
-  <li><b>Sıfır Unutma ile OOD Transferi:</b> Yalnızca 250 <code>ARC-Challenge</code> eğitim örneğinden çıkarılan ağırlık cerrahisi, <code>OpenBookQA</code> (<i>N</i> = 500), <code>HellaSwag</code> (<i>N</i> = 300) ve 57 branşlı <code>MMLU</code> (<i>N</i> = 300) üzerinde ortalama <b>+%2.16 ila +%5.40</b> pozitif transfer üretir.</li>
-  <li><b>Hibrit Gated DeltaNet Keşfi:</b> 3:1 hibrit <code>Qwen3.5</code> modellerinde [11, 16] yalnızca <code>linear_attn.out_proj</code> katmanlarını düzenlemek 2B'de <b>+%8.00</b> ve 4B'de <b>+%8.50</b> artış sağlarken perplexity'yi <i>düşürmektedir</i>. Ayrıca hibrit <code>Qwen3.5-2B</code>, eşdeğer boyuttaki saf Transformer <code>Qwen3-1.7B</code>'den 2&times;'ten fazla tek-seferlik düzenlenebilirlik sergilemektedir.</li>
-  <li><b>Teorik ve Teşhis Ablasyonları:</b> Simetrik ileri-geçişli kovaryansın neden yön körü olduğunu kanıtlıyor, beyazlatılmamış ham 1-shot gradyanların dil modelini çökerttiğini (PPL 440.9&times;10<sup>6</sup>), kontrastifsiz SFT cerrahisinin erken <code>&lt;eos&gt;</code> yanlılığıyla CoT'yi bozduğunu (<code>GSM8K</code> %42.5 &rarr; %5.0) gösteriyor ve <code>GSM8K-200</code> üzerinde lineer rejim sınırını (%49.50 = %49.50, %25.7 daha hızlı üretim) karakterize ediyoruz.</li>
+  <li><b>Tek-Seferlik Kapalı-Form Ayırt Edici Cerrahi:</b> ASWS, zorlayıcı yanlış seçenek kontrastif marj duyarlılığını giriş kovaryans beyazlatması ve ilk-<i>k</i> SVD gürültü gidermeyle deterministik tek geçişte birleştirir; yinelemeli eğitim ve optimizer belleği olmadan <code>ARC-Challenge</code> test setinde (<i>N</i> = 1.172) <b>+%4.52 ila +%12.62</b> artış sağlar ve tek bir önbellekli ayrışımdan (&alpha;, <i>k</i>) değerlerinin anında ölçeklenmesine izin verir.</li>
+  <li><b>Pozitif OOD Transferi:</b> Yalnızca 250 <code>ARC-Challenge</code> eğitim örneğinden çıkarılan ağırlık cerrahisi, <code>OpenBookQA</code> (<i>N</i> = 500), <code>HellaSwag</code> (<i>N</i> = 300) ve 57 branşlı <code>MMLU</code> (<i>N</i> = 300) üzerinde makro ortalama <b>+%2.16 ila +%5.40</b> pozitif transfer üretir; 2B&ndash;4B ölçeklerinde <code>OpenBookQA</code> ve <code>MMLU</code> kazanımları istatistiksel olarak anlamlıdır (<i>p</i> &le; 7.2&times;10<sup>&minus;4</sup>).</li>
+  <li><b>Hibrit Katman Ayrıştırması:</b> 3:1 hibrit <code>Qwen3.5</code> modellerinde [11, 16] yalnızca <code>linear_attn.out_proj</code> katmanlarını düzenlemek 2B'de <b>+%8.00</b> ve 4B'de <b>+%8.50</b> doğrulama artışı sağlarken akıcılığı bozmaz (&Delta;PPL = &minus;0.009); ayrıca <code>Qwen3.5-2B</code> ile eşdeğer boyuttaki <code>Qwen3-1.7B</code> arasındaki ampirik düzenlenebilirlik farkı belgelenmiştir.</li>
+  <li><b>Teorik ve Teşhis Ablasyonları:</b> Simetrik ileri-geçişli kovaryansın neden yön körü olduğunu gösteriyor, kovaryans beyazlatmanın adım boyutları boyunca akıcılığı stabilize ettiğini (ham gradyanların 4.41&times;10<sup>8</sup> PPL patlamasına yol açabildiğini), kontrastifsiz SFT cerrahisinin erken <code>&lt;eos&gt;</code> yanlılığıyla CoT'yi bozduğunu (<code>GSM8K</code> %42.5 &rarr; %5.0) gösteriyor ve <code>GSM8K-200</code> üzerinde lineer rejim sınırını (%49.50 = %49.50, %25.7 daha hızlı üretim) karakterize ediyoruz.</li>
 </ol>
 
 <h2>2. İlgili Çalışmalar</h2>
-<p>Tablo 1, ASWS yöntemini mevcut ağırlık düzenleme ve uyarlama yaklaşımlarıyla konumlandırmaktadır. ROME [6], MEMIT [7] ve AlphaEdit [3] mevcut bilgiyi az bozmak için ikinci mertebeden kovaryans istatistikleri kullanır; ASWS aynı sıfır-uzayı koruma geometrisini alır ancak yerel olgusal hedefler yerine küresel bir kontrastif muhakeme duyarlılık matrisi kullanır. SVD-LLM [15] sıkıştırma öncesi veri beyazlatma uygular, LASER [13] ise MLP katmanlarında rank indirgeme kullanır. Öte yandan Gated DeltaNet [16] gibi hibrit lineer-dikkat mimarileri (<code>Qwen3.5</code>'te 3:1 oranında kullanılmıştır [11]) karesel softmax önbellekleri yerine hızlı-ağırlık ilişkisel durumları taşır. Bildiğimiz kadarıyla ASWS, Gated DeltaNet ile Tam Dikkat katmanlarında tek-seferlik spektral ağırlık cerrahisini sistematik olarak inceleyen ilk çalışmadır.</p>
+<p>Tablo 1, ASWS yöntemini mevcut ağırlık düzenleme ve uyarlama yaklaşımlarıyla konumlandırmaktadır. ROME [6], MEMIT [7] ve AlphaEdit [3] mevcut bilgiyi az bozmak için ikinci mertebeden kovaryans istatistikleri kullanır; ASWS aynı sıfır-uzayı koruma geometrisini alır ancak yerel olgusal hedefler yerine küresel bir kontrastif marj duyarlılık matrisi kullanır. SVD-LLM [15] sıkıştırma öncesi veri beyazlatma uygular, LASER [13] ise MLP katmanlarında rank indirgeme kullanır. Öte yandan Gated DeltaNet [16] gibi hibrit lineer-dikkat mimarileri (<code>Qwen3.5</code>'te 3:1 oranında kullanılmıştır [11]) karesel softmax önbellekleri yerine hızlı-ağırlık ilişkisel durumları taşır. Bildiğimiz kadarıyla ASWS, hibrit modellerin kendi içinde Gated DeltaNet ile Tam Dikkat katmanlarında tek-seferlik spektral ağırlık cerrahisini ayrıştıran ilk çalışmadır.</p>
 
 <div class="table-wrap">
-  <div class="table-caption"><b>Tablo 1:</b> ASWS yönteminin literatürdeki ağırlık düzenleme, sıkıştırma, yönlendirme ve uyarlama yöntemleriyle karşılaştırması.</div>
+  <div class="table-caption"><b>Tablo 1:</b> ASWS yönteminin literatürdeki ağırlık düzenleme, sıkıştırma, yönlendirme ve uyarlama yöntemleriyle karşılaştırması. Birleştirilmiş (merged) LoRA da eğitim sonrası sıfır çıkarım yükü getirir; ASWS ise yinelemeli optimizasyonu ve optimizer durum belleğini ortadan kaldırır.</div>
   <table>
     <thead>
       <tr>
@@ -574,13 +610,13 @@ def build_turkish_html(imgs: dict[str, str]) -> str:
       <tr><td class="left">CAA / Steering [9]</td><td>Aktivasyon yönlendirme</td><td>İleri geçiş</td><td>Hayır (runtime hook)</td><td>Hayır</td></tr>
       <tr><td class="left">WSP [14]</td><td>Ajan destekli tamir</td><td>Büyük LLM ajan döngüsü</td><td>Evet</td><td>Sınırlı</td></tr>
       <tr><td class="left">LoRA [5]</td><td>Görev uyarlama</td><td>Çok adımlı AdamW</td><td>Adaptör / birleştirme</td><td>Evet</td></tr>
-      <tr class="group-sep"><td class="left"><b>ASWS (Bizim Yöntem)</b></td><td><b>Muhakeme + OOD</b></td><td><b>Tek geçiş kapalı-form</b></td><td><b>Evet (0 ek param.)</b></td><td><b>Evet (incelendi)</b></td></tr>
+      <tr class="group-sep"><td class="left"><b>ASWS (Bizim Yöntem)</b></td><td><b>Çoktan Seçmeli + OOD</b></td><td><b>Tek geçiş kapalı-form</b></td><td><b>Evet (0 opt. durumu)</b></td><td><b>Evet (incelendi)</b></td></tr>
     </tbody>
   </table>
 </div>
 
 <h2>3. Yöntem: ASWS</h2>
-<p>Çözücü katman &ell;'deki artık-yola (residual stream) yazan doğrusal projeksiyon matrisi <i>W</i><sub>&ell;</sub> &isin; &#8477;<sup><i>d</i><sub>out</sub> &times; <i>d</i><sub>in</sub></sup> olsun (<code>mlp.down_proj</code>, <code>self_attn.o_proj</code> veya <code>linear_attn.out_proj</code>).</p>
+<p>Çözücü katman &ell;'deki artık-yola (residual stream) yazan doğrusal projeksiyon matrisi <i>W</i><sub>&ell;</sub> &isin; &#8477;<sup><i>d</i><sub>out</sub> &times; <i>d</i><sub>in</sub></sup> olsun (<code>mlp.down_proj</code>, <code>self_attn.o_proj</code> veya <code>linear_attn.out_proj</code>). Sabit veri sıralaması altında ASWS tamamen deterministiktir ve rastgele tohum (seed) varyansı taşımaz.</p>
 
 <h3>3.1 İleri-Geçişli Kontrastif Kovaryans Neden Yön Körüdür?</h3>
 <p>Gradyansız ağırlık düzenlemesi için ilk doğal deneme (CSWS), kontrastif gizli durum farkları &Delta;<i>y</i><sub>&ell;,<i>i</i></sub> = <i>y</i><sub>&ell;,<i>i</i></sub><sup>+</sup> &minus; <i>y</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup> ile giriş farkları &Delta;<i>x</i><sub>&ell;,<i>i</i></sub> = <i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup> &minus; <i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup> arasındaki çapraz kovaryansı biriktirmektir.</p>
@@ -602,7 +638,7 @@ def build_turkish_html(imgs: dict[str, str]) -> str:
 </div>
 <p>Lojistik marj, zor ve hatalı örneklere daha fazla ağırlık verirken <i>c<sub>i</sub></i><sup>+</sup> ile <i>c<sub>i</sub></i><sup>&minus;</sup> arasındaki ortak format ve token-öncül gradyanlarını birbirinden çıkararak sıfırlar.</p>
 
-<p><b>2. Giriş Kovaryans Beyazlatma (Doğal Gradyan İzdüşümü).</b> Aynı ileri geçiş sırasında <i>W</i><sub>&ell;</sub>'ye giren ortalama giriş aktivasyonları <i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup>, <i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup> &isin; &#8477;<sup><i>d</i><sub>in</sub></sup> toplanarak ampirik giriş kovaryansı elde edilir ve <i>G</i><sub>&ell;</sub> yüksek enerjili giriş yönlerine karşı beyazlatılır:</p>
+<p><b>2. Giriş Kovaryans Beyazlatma (Doğal Gradyan İzdüşümü).</b> Aynı geçiş sırasında <i>W</i><sub>&ell;</sub>'ye giren ortalama (mean-pooled) giriş aktivasyonları <i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup>, <i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup> &isin; &#8477;<sup><i>d</i><sub>in</sub></sup> toplanarak ampirik giriş kovaryansı elde edilir; tokenlar üzerinden ortalama almak dizi-düzeyindeki log-olasılık marjı hedefiyle uyumludur ve bellek maliyetini <i>O</i>(<i>d</i><sub>in</sub><sup>2</sup>) düzeyinde tutar:</p>
 <div class="eq-row">
   <div class="eq-body"><i>C</i><sub>&ell;</sub> = (1 / 2<i>N</i>) &Sigma;<sub><i>i</i>=1..<i>N</i></sub> ( <i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup>(<i>x</i><sub>&ell;,<i>i</i></sub><sup>+</sup>)<sup>&top;</sup> + <i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup>(<i>x</i><sub>&ell;,<i>i</i></sub><sup>&minus;</sup>)<sup>&top;</sup> ), &nbsp;&nbsp; &lambda;<sub>&ell;</sub> = &rho; &middot; tr(<i>C</i><sub>&ell;</sub>) / <i>d</i><sub>in</sub></div>
   <div class="eq-num">(2)</div>
@@ -612,7 +648,7 @@ def build_turkish_html(imgs: dict[str, str]) -> str:
   <div class="eq-num">(3)</div>
 </div>
 
-<p><b>3. Spektral Gürültü Giderme ve Ölçek-Normalize Kalıcı Güncelleme.</b> Gürültüyü bastırmak için <i>M</i><sub>&ell;</sub> = <i>U</i><sub>&ell;</sub>&Sigma;<sub>&ell;</sub><i>V</i><sub>&ell;</sub><sup>&top;</sup> ayrışımının ilk <i>k</i> tekil bileşeni alınır ve boyutsuz göreli Frobenius adım boyutu &alpha; ile ağırlığa kalıcı olarak işlenir:</p>
+<p><b>3. Spektral Gürültü Giderme ve Ölçek-Normalize Kalıcı Güncelleme.</b> Gürültüyü bastırmak için <i>M</i><sub>&ell;</sub> = <i>U</i><sub>&ell;</sub>&Sigma;<sub>&ell;</sub><i>V</i><sub>&ell;</sub><sup>&top;</sup> ayrışımının ilk <i>k</i> tekil bileşeni alınır ve boyutsuz göreli Frobenius adım boyutu &alpha; ile ağırlığa kalıcı olarak işlenir. SVD hesaplandıktan sonra ek geri yayılım gerekmeden farklı (&alpha;, <i>k</i>) kombinasyonları anında denenebilir:</p>
 <div class="eq-row">
   <div class="eq-body"><i>M&#771;</i><sub>&ell;</sub><sup>(<i>k</i>)</sup> = <i>U</i><sub>&ell;,:<i>k</i></sub> &Sigma;<sub>&ell;,:<i>k</i></sub> <i>V</i><sub>&ell;,:<i>k</i></sub><sup>&top;</sup>, &nbsp;&nbsp;&nbsp; <i>W</i><sub>&ell;</sub> &larr; <i>W</i><sub>&ell;</sub> + &alpha; &middot; (||<i>W</i><sub>&ell;</sub>||<sub>F</sub> / ||<i>M&#771;</i><sub>&ell;</sub><sup>(<i>k</i>)</sup>||<sub>F</sub>) &middot; <i>M&#771;</i><sub>&ell;</sub><sup>(<i>k</i>)</sup></div>
   <div class="eq-num">(4)</div>
@@ -620,14 +656,15 @@ def build_turkish_html(imgs: dict[str, str]) -> str:
 
 <h2>4. Deney Düzeni</h2>
 <p><b>Modeller ve Donanım.</b> Dört açık ağırlıklı model <code>bfloat16</code> hassasiyetinde değerlendirilmiştir: (i) <code>Qwen3-0.6B</code> (28 katman, saf Transformer) [10] RTX 5060 Laptop GPU (8 GB VRAM) üzerinde; (ii) <code>Qwen3-1.7B</code> (28 katman, saf Transformer) ASUS Ascent GX10 (NVIDIA GB10, 121.6 GB birleşik bellek) üzerinde; (iii) <code>Qwen3.5-2B</code> (24 katman: 18 Gated DeltaNet + 6 Tam Dikkat, 3:1 hibrit) [11] GX10 üzerinde; ve (iv) <code>Qwen3.5-4B</code> (32 katman: 24 Gated DeltaNet + 8 Tam Dikkat, 3:1 hibrit) GX10 üzerinde.</p>
-<p><b>Sıfır-Sızıntı Protokolü ve Testler.</b> Tüm ASWS ve taban düzenlemeleri yalnızca <code>ARC-Challenge train</code> setindeki <i>N</i> = 250 örnekten çıkarılmıştır [1]. Hiperparametreler (&alpha;, bileşen grubu) <code>ARC-Challenge validation</code> (<i>N</i> = 200) üzerinde seçilmiştir. Nihai değerlendirme şu setlerde yapılmıştır: (a) hiç görülmemiş tam <code>ARC-Challenge test</code> (<i>N</i> = 1.172); (b) 3 kademeli OOD paketi (<i>N</i> = 1.100): <code>OpenBookQA test</code> (<i>N</i> = 500) [8], <code>HellaSwag val</code> (<i>N</i> = 300) [17] ve 57 branşlı <code>MMLU test</code> (<i>N</i> = 300) [4]; (c) 50 soru metni üzerinde akıcılık (<code>Prompt PPL</code>) ve iki yönlü eşleştirilmiş McNemar anlamlılık testleri; (d) aynı 250 örnek üzerinde 1-epoch saf PyTorch LoRA (<i>r</i> = 8, AdamW lr = 10<sup>&minus;4</sup>) kıyası.</p>
+<p><b>Sıfır-Sızıntı Protokolü ve Testler.</b> Tüm ASWS ve taban düzenlemeleri yalnızca <code>ARC-Challenge train</code> setindeki <i>N</i> = 250 örnekten çıkarılmıştır [1]. Hiperparametreler (&alpha;, bileşen grubu) <code>ARC-Challenge validation</code> (<i>N</i> = 200) üzerinde seçilmiştir. Nihai değerlendirme şu setlerde yapılmıştır: (a) hiç görülmemiş tam <code>ARC-Challenge test</code> (<i>N</i> = 1.172); (b) 3 kademeli OOD paketi (<i>N</i> = 1.100): <code>OpenBookQA test</code> (<i>N</i> = 500) [8], <code>HellaSwag val</code> (<i>N</i> = 300) [17] ve 57 branşlı <code>MMLU test</code> (<i>N</i> = 300, branş başına &approx;5 soru) [4]; <code>OOD Ort.</code> bu üç testin ağırlıksız makro ortalamasıdır (<i>N</i> = 300 alt kümelerinin &plusmn;5% sonlu örneklem çözünürlüğü taşıdığı not edilir); (c) 50 soru metni üzerinde akıcılık (<code>Prompt PPL</code>) ve yalnızca test/OOD setlerinde iki yönlü eşleştirilmiş McNemar anlamlılık testleri; (d) aynı 250 örnek üzerinde 1-epoch saf PyTorch LoRA (LoRA rank <i>r</i> = 8, AdamW lr = 10<sup>&minus;4</sup>) kıyası.</p>
 
 <h2>5. Ana Sonuçlar</h2>
 <h3>5.1 Saf ve Hibrit Mimarilerde Ölçekleme</h3>
-<p>Tablo 2 ve Şekil 1 dört modeldeki ana sonuçları özetlemektedir. ASWS tüm ölçeklerde hem hiç görülmemiş <code>ARC-Challenge</code> test doğruluğunu (<b>+%4.52 ila +%12.62</b>, tümü <i>p</i> &lt; 10<sup>&minus;4</sup>) hem de 3 kademeli OOD ortalamasını (<b>+%2.16 ila +%5.40</b>) tutarlı şekilde artırmıştır. Buna karşılık beyazlatılmamış ham 1-shot gradyan (<code>Raw Grad</code>) aynı &alpha; adımında perplexity'yi patlatmış (370.6 &ndash; 440.9&times;10<sup>6</sup>) ve OOD doğruluğunu düşürmüştür (<b>&minus;%0.60 ila &minus;%10.48</b>).</p>
+<p>Tablo 2 ve Şekil 1, her model için doğrulama setinde seçilen tek konfigürasyonla elde edilen ana sonuçları özetlemektedir. ASWS tüm ölçeklerde hem <code>ARC-Challenge</code> test doğruluğunu (<b>+%4.52 ila +%12.62</b>, tümü <i>p</i> &lt; 10<sup>&minus;4</sup>) hem de 3 kademeli makro OOD ortalamasını (<b>+%2.16 ila +%5.40</b>) tutarlı şekilde artırmıştır. Dış-alan setlerinde <code>OpenBookQA</code> (2B-<i>k</i>8 <i>p</i> = 4.7&times;10<sup>&minus;4</sup>, 2B-<i>k</i>32 <i>p</i> = 3.2&times;10<sup>&minus;5</sup>, 4B <i>p</i> = 9.6&times;10<sup>&minus;5</sup>) ve <code>MMLU</code> (1.7B <i>p</i> = 0.014, 2B-<i>k</i>8 <i>p</i> = 7.2&times;10<sup>&minus;4</sup>, 4B <i>p</i> = 2.0&times;10<sup>&minus;4</sup>) kazanımları istatistiksel olarak anlamlıyken, <code>HellaSwag</code> değişimleri küçük ve anlamsızdır (<i>p</i> &ge; 0.22).</p>
+<p><b>Kovaryans Beyazlatmanın Rolü.</b> Aynı &alpha; adımında beyazlatılmamış <code>Ham Gradyan</code> ile kıyaslama, beyazlatmanın her noktada doğruluk için değil <i>spektral kararlılık ve akıcılık koruması</i> için gerekli olduğunu gösterir. <code>Qwen3.5-2B</code>'de &alpha; = 0.008 için <code>Ham Gradyan</code> (%57.00 ARC-test, %47.29 OOD) ASWS'ten (%52.82 / %46.29) yüksek doğruluk almış ancak PPL'i %76 artırmıştır (11.19 &rarr; 19.70). Adım &alpha; = 0.020'ye çıkarıldığında ise ham gradyan çökmüş (PPL = 4.41&times;10<sup>8</sup>, OOD &minus;%4.36) ve 0.6B, 1.7B, 4B modellerinde PPL'i patlatıp (68.5&ndash;3877.7) OOD performansını düşürmüştür.</p>
 
 <div class="table-wrap">
-  <div class="table-caption"><b>Tablo 2:</b> Dört modelde ana ölçekleme ve OOD genelleme sonuçları (aksi belirtilmedikçe <i>r</i> = 8). ASWS yalnızca 250 <code>ARC-train</code> örneğinden hesaplanmıştır. &dagger;<code>Qwen3-0.6B</code>'de Raw Grad validation PPL 370.6'ya çöktüğü için 1172 test koşulmamıştır; 0.6B ASWS OOD &alpha; = 0.003 (<i>N</i> = 1.100) kullanır.</div>
+  <div class="table-caption"><b>Tablo 2:</b> Dört modelde validation'da seçilen tek konfigürasyonla ana ölçekleme ve OOD sonuçları (aksi belirtilmedikçe ASWS için <i>k</i> = 8, LoRA için <i>r</i> = 8). <code>OOD Ort.</code>; OBQA (<i>N</i> = 500), HS (<i>N</i> = 300) ve MMLU (<i>N</i> = 300) ağırlıksız makro ortalamasıdır. &dagger;<code>Qwen3-0.6B</code>'de Ham Gradyan val PPL 370.6'ya çöktüğü için 1172 test koşulmamıştır.</div>
   <table>
     <thead>
       <tr>
@@ -636,46 +673,48 @@ def build_turkish_html(imgs: dict[str, str]) -> str:
         <th>ARC-test</th>
         <th>&Delta;ARC</th>
         <th>OBQA</th>
-        <th>MMLU-57</th>
+        <th>HS</th>
+        <th>MMLU</th>
         <th>OOD Ort.</th>
         <th>PPL &darr;</th>
       </tr>
     </thead>
     <tbody>
-      <tr><td class="left" rowspan="3"><code>Qwen3-0.6B</code><br><small>(Saf)</small></td><td class="left">Baseline</td><td>%33.36</td><td>&mdash;</td><td>%34.80</td><td>%32.00</td><td>%36.04</td><td>21.78</td></tr>
-      <tr><td class="left">Ham 1-Shot Gradyan</td><td>&mdash;&dagger;</td><td>&mdash;</td><td>%28.80</td><td>%28.00</td><td>%32.38</td><td class="bad">370.56</td></tr>
-      <tr><td class="left"><b>ASWS (Bizim Yöntem)</b></td><td class="best">%40.10</td><td class="best">+%6.74</td><td class="best">%39.20</td><td class="best">%36.33</td><td class="best">%39.07</td><td>22.08</td></tr>
+      <tr><td class="left" rowspan="3"><code>Qwen3-0.6B</code><br><small>(Saf)</small></td><td class="left">Baseline</td><td>%33.36</td><td>&mdash;</td><td>%34.80</td><td>%41.33</td><td>%32.00</td><td>%36.04</td><td>21.78</td></tr>
+      <tr><td class="left">Ham Gradyan (&alpha;=0.005)</td><td>&mdash;&dagger;</td><td>&mdash;</td><td>%28.80</td><td>%40.33</td><td>%28.00</td><td>%32.38</td><td class="bad">370.56</td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=8, &alpha;=0.005)</b></td><td class="best">%40.10</td><td class="best">+%6.74</td><td class="best">%38.20</td><td class="best">%42.67</td><td class="best">%36.33</td><td class="best">%39.07</td><td>22.45</td></tr>
 
-      <tr class="group-sep"><td class="left" rowspan="4"><code>Qwen3-1.7B</code><br><small>(Saf)</small></td><td class="left">Baseline</td><td>%41.64</td><td>&mdash;</td><td>%40.60</td><td>%38.33</td><td>%40.75</td><td>17.31</td></tr>
-      <tr><td class="left">Ham 1-Shot Gradyan</td><td>%28.67</td><td class="bad">&minus;%12.97</td><td>&mdash;</td><td>&mdash;</td><td>%30.27</td><td class="bad">3877.68</td></tr>
-      <tr><td class="left"><b>ASWS (Bizim Yöntem)</b></td><td class="best">%46.16</td><td class="best">+%4.52</td><td class="best">%41.40</td><td class="best">%43.67</td><td class="best">%42.91</td><td>19.70</td></tr>
-      <tr><td class="left">LoRA (1-ep AdamW)</td><td>%51.88</td><td>+%10.24</td><td>%45.00</td><td>%46.33</td><td>%44.89</td><td>15.25</td></tr>
+      <tr class="group-sep"><td class="left" rowspan="4"><code>Qwen3-1.7B</code><br><small>(Saf)</small></td><td class="left">Baseline</td><td>%41.64</td><td>&mdash;</td><td>%40.60</td><td>%43.33</td><td>%38.33</td><td>%40.75</td><td>17.31</td></tr>
+      <tr><td class="left">Ham Gradyan (&alpha;=0.003)</td><td>%28.67</td><td class="bad">&minus;%12.97</td><td>%25.80</td><td>%38.00</td><td>%27.00</td><td>%30.27</td><td class="bad">3877.68</td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=8, &alpha;=0.003)</b></td><td class="best">%46.16</td><td class="best">+%4.52</td><td class="best">%41.40</td><td class="best">%43.67</td><td class="best">%43.67</td><td class="best">%42.91</td><td>19.70</td></tr>
+      <tr><td class="left">LoRA (<i>r</i>=8, 1-ep)</td><td>%51.88</td><td>+%10.24</td><td>%45.00</td><td>%43.33</td><td>%46.33</td><td>%44.89</td><td>15.25</td></tr>
 
-      <tr class="group-sep"><td class="left" rowspan="6"><code>Qwen3.5-2B</code><br><small>(Hibrit 3:1)</small></td><td class="left">Baseline</td><td>%42.24</td><td>&mdash;</td><td>%36.00</td><td>%38.33</td><td>%40.89</td><td>11.19</td></tr>
-      <tr><td class="left">Ham Gradyan (&alpha;=0.008)</td><td>%57.00</td><td>+%14.76</td><td>%44.20</td><td>%46.00</td><td>%47.29</td><td>19.70</td></tr>
-      <tr><td class="left">Ham Gradyan (&alpha;=0.020)</td><td>%42.58</td><td>+%0.34</td><td>%33.60</td><td>%34.67</td><td>%36.53</td><td class="bad">4.41&times;10<sup>8</sup></td></tr>
-      <tr><td class="left"><b>ASWS (<i>r</i>=8, &alpha;=0.008)</b></td><td class="best">%52.82</td><td class="best">+%10.58</td><td class="best">%43.20</td><td class="best">%46.33</td><td class="best">%46.29</td><td class="best">12.15</td></tr>
-      <tr><td class="left"><b>ASWS (<i>r</i>=32, &alpha;=0.020)</b></td><td class="best">%54.86</td><td class="best">+%12.62</td><td class="best">%45.20</td><td>%42.33</td><td class="best">%45.62</td><td>16.33</td></tr>
-      <tr><td class="left">LoRA (1-ep AdamW)</td><td>%61.35</td><td>+%19.11</td><td>%49.40</td><td>%50.67</td><td>%50.02</td><td>10.99</td></tr>
+      <tr class="group-sep"><td class="left" rowspan="6"><code>Qwen3.5-2B</code><br><small>(Hibrit 3:1)</small></td><td class="left">Baseline</td><td>%42.24</td><td>&mdash;</td><td>%36.00</td><td>%48.33</td><td>%38.33</td><td>%40.89</td><td>11.19</td></tr>
+      <tr><td class="left">Ham Gradyan (&alpha;=0.008)</td><td>%57.00</td><td>+%14.76</td><td>%44.20</td><td>%51.67</td><td>%46.00</td><td>%47.29</td><td>19.70</td></tr>
+      <tr><td class="left">Ham Gradyan (&alpha;=0.020)</td><td>%42.58</td><td>+%0.34</td><td>%33.60</td><td>%41.33</td><td>%34.67</td><td>%36.53</td><td class="bad">4.41&times;10<sup>8</sup></td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=8, &alpha;=0.008)</b></td><td class="best">%52.82</td><td class="best">+%10.58</td><td class="best">%43.20</td><td class="best">%49.33</td><td class="best">%46.33</td><td class="best">%46.29</td><td class="best">12.15</td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=32, &alpha;=0.020)</b></td><td class="best">%54.86</td><td class="best">+%12.62</td><td class="best">%45.20</td><td class="best">%49.33</td><td>%42.33</td><td class="best">%45.62</td><td>16.33</td></tr>
+      <tr><td class="left">LoRA (<i>r</i>=8, 1-ep)</td><td>%61.35</td><td>+%19.11</td><td>%49.40</td><td>%50.00</td><td>%50.67</td><td>%50.02</td><td>10.99</td></tr>
 
-      <tr class="group-sep"><td class="left" rowspan="4"><code>Qwen3.5-4B</code><br><small>(Hibrit 3:1)</small></td><td class="left">Baseline</td><td>%52.22</td><td>&mdash;</td><td>%41.20</td><td>%43.67</td><td>%47.51</td><td>9.81</td></tr>
-      <tr><td class="left">Ham 1-Shot Gradyan</td><td>%57.42</td><td>+%5.20</td><td>&mdash;</td><td>&mdash;</td><td>%46.91</td><td class="bad">68.49</td></tr>
-      <tr><td class="left"><b>ASWS (Bizim Yöntem)</b></td><td class="best">%63.82</td><td class="best">+%11.60</td><td class="best">%48.00</td><td class="best">%53.33</td><td class="best">%52.55</td><td class="best">10.73</td></tr>
-      <tr><td class="left">LoRA (1-ep AdamW)</td><td>%75.68</td><td>+%23.46</td><td>%57.80</td><td>%57.00</td><td>%58.60</td><td>9.84</td></tr>
+      <tr class="group-sep"><td class="left" rowspan="4"><code>Qwen3.5-4B</code><br><small>(Hibrit 3:1)</small></td><td class="left">Baseline</td><td>%52.22</td><td>&mdash;</td><td>%41.20</td><td>%57.67</td><td>%43.67</td><td>%47.51</td><td>9.81</td></tr>
+      <tr><td class="left">Ham Gradyan (&alpha;=0.005)</td><td>%57.42</td><td>+%5.20</td><td>%46.40</td><td>%52.00</td><td>%42.33</td><td>%46.91</td><td class="bad">68.49</td></tr>
+      <tr><td class="left"><b>ASWS (<i>k</i>=8, &alpha;=0.005)</b></td><td class="best">%63.82</td><td class="best">+%11.60</td><td class="best">%48.00</td><td>%56.33</td><td class="best">%53.33</td><td class="best">%52.55</td><td class="best">10.73</td></tr>
+      <tr><td class="left">LoRA (<i>r</i>=8, 1-ep)</td><td>%75.68</td><td>+%23.46</td><td>%57.80</td><td>%61.00</td><td>%57.00</td><td>%58.60</td><td>9.84</td></tr>
     </tbody>
   </table>
 </div>
 
 <figure>
   <img src="{imgs['fig1_scaling_and_ood']}" alt="Ölçekleme ve OOD Genelleme">
-  <figcaption><b>Şekil 1:</b> Saf (<code>Qwen3-0.6B/1.7B</code>) ve 3:1 hibrit (<code>Qwen3.5-2B/4B</code>) modellerde (a) hiç görülmemiş <code>ARC-Challenge</code> test (<i>N</i> = 1.172) ve (b) 3 kademeli OOD ortalaması (<i>N</i> = 1.100). ASWS tüm ölçeklerde akıcılığı koruyarak hem alan içi hem OOD doğruluğunu artırırken, Ham 1-Shot Gradyan kararsız davranmakta; 0.6B, 1.7B ve 4B'de OOD performansını düşürmekte, 2B'de (<i>r</i> = 8) ise PPL'yi neredeyse ikiye katlayıp (19.7) büyük adımda çökmektedir.</figcaption>
+  <figcaption><b>Şekil 1:</b> Saf (<code>Qwen3-0.6B/1.7B</code>) ve 3:1 hibrit (<code>Qwen3.5-2B/4B</code>) modellerde (a) hiç görülmemiş <code>ARC-Challenge</code> test (<i>N</i> = 1.172) ve (b) 3 kademeli makro OOD ortalaması (<i>N</i> = 1.100). ASWS tüm ölçeklerde akıcılığı koruyarak hem alan içi hem OOD doğruluğunu artırırken, Ham 1-Shot Gradyan kararsız davranmakta ve büyük adımda çökmektedir.</figcaption>
 </figure>
 
-<h3>5.2 Hibrit Gated DeltaNet vs. Saf Transformer Düzenlenebilirliği</h3>
-<p>Neredeyse aynı başlangıç başarımına ve boyuta sahip saf Transformer <code>Qwen3-1.7B</code> (%41.64 ARC-test, %38.33 MMLU) ile hibrit <code>Qwen3.5-2B</code> (%42.24 ARC-test, %38.33 MMLU) karşılaştırıldığında çarpıcı bir mimari fark ortaya çıkar: <code>Qwen3.5-2B</code>, <b>2.3&times; daha yüksek</b> tek-seferlik test artışı (<b>+%10.58</b> vs. +%4.52) ve <b>2.5&times; daha düşük</b> perplexity kayması (+0.96 vs. +2.39 PPL) elde etmektedir.</p>
+<h3>5.2 Hibrit Bileşen Ayrıştırması</h3>
+<p>Benzer başlangıç başarımına sahip saf Transformer <code>Qwen3-1.7B</code> (%41.64 ARC-test, %38.33 MMLU) ile hibrit <code>Qwen3.5-2B</code> (%42.24 ARC-test, %38.33 MMLU) karşılaştırıldığında <code>Qwen3.5-2B</code>'de 2.3&times; daha büyük tek-seferlik artış (<b>+%10.58</b> vs. +%4.52) ve daha düşük perplexity kayması (+0.96 vs. +2.39 PPL) gözlenmiştir. İki model farklı nesil ve eğitim tariflerinden geldiği için modeller arası bu fark nedensel mimari kanıt değil ampirik bir gözlem olarak değerlendirilmektedir.</p>
+<p>Karıştırıcı değişkenler olmadan mimari davranışı ayrıştırmak için Tablo 3 ve Şekil 2, <i>aynı</i> <code>Qwen3.5-2B</code> ve <code>Qwen3.5-4B</code> modelleri içindeki katman gruplarını kıyaslar: (1) <b>Sıfır Bozulmalı DeltaNet Cerrahisi:</b> yalnızca Gated DeltaNet <code>linear_attn.out_proj</code> katmanlarını düzenlemek 2B'de <b>+%8.00</b> (<code>full_attn_all</code> ile eşit) ve 4B'de <b>+%8.50</b> (<code>full_attn_all</code> +%6.00'nın üzerinde) artış verirken perplexity'yi ihmal edilebilir düzeyde korur (&Delta;PPL = &minus;0.009); (2) <b>Yön Asimetrisi:</b> işaretin ters çevrilmesi (&alpha; = &minus;0.005) tüm gruplarda doğruluğu düşürerek (<code>4B</code>'de &minus;%26.00'ya kadar) simetrik CSWS'ye kıyasla yön asimetrisini doğrular.</p>
 
 <div class="table-wrap">
-  <div class="table-caption"><b>Tablo 3:</b> 3:1 hibrit <code>Qwen3.5</code> modellerinde bileşen düzeyinde ablasyon (<code>ARC-val</code>, <i>N</i> = 200). Yalnızca Gated DeltaNet <code>linear_attn.out_proj</code> katmanlarını düzenlemek perplexity'yi <i>iyileştirerek</i> +%8.00 ila +%8.50 artış verir.</div>
+  <div class="table-caption"><b>Tablo 3:</b> 3:1 hibrit <code>Qwen3.5</code> modellerinde model-içi bileşen ablasyonu (keşif amaçlı <code>ARC-val</code>, <i>N</i> = 200). Yalnızca <code>linear_attn.out_proj</code> katmanlarını düzenlemek ihmal edilebilir PPL değişimiyle (&Delta;PPL = &minus;0.009) +%8.00 ila +%8.50 artış verir.</div>
   <table>
     <thead>
       <tr>
@@ -693,46 +732,71 @@ def build_turkish_html(imgs: dict[str, str]) -> str:
       <tr><td class="left"><code>full_attn_all</code> (Softmax)</td><td>+%8.00</td><td>11.222 (+0.029)</td><td>&minus;%4.50</td><td>+%6.00</td><td>9.802 (&minus;0.004)</td><td>&minus;%15.50</td></tr>
       <tr><td class="left"><code>mlp_full_attn_layers</code></td><td>+%10.00</td><td>11.511 (+0.318)</td><td>&minus;%3.50</td><td>+%6.50</td><td>9.854 (+0.048)</td><td>&minus;%19.50</td></tr>
       <tr><td class="left"><code>mlp_linear_attn_layers</code></td><td class="best">+%11.50</td><td>12.150 (+0.957)</td><td>&minus;%5.00</td><td>+%9.00</td><td>10.354 (+0.548)</td><td>&minus;%21.00</td></tr>
-      <tr><td class="left"><code>mlp_all</code></td><td>+%11.50</td><td>12.972 (+1.779)</td><td>&minus;%7.50</td><td>+%9.00</td><td>11.156 (+1.350)</td><td>&minus;%21.00</td></tr>
+      <tr><td class="left"><code>mlp_all</code></td><td>+11.50%</td><td>12.972 (+1.779)</td><td>&minus;%7.50</td><td>+%9.00</td><td>11.156 (+1.350)</td><td>&minus;%21.00</td></tr>
       <tr><td class="left"><code>all_residual</code></td><td>+%10.50</td><td>14.641 (+3.448)</td><td>&minus;%4.00</td><td class="best">+%10.00</td><td>10.729 (+0.923)</td><td class="bad">&minus;%26.00</td></tr>
     </tbody>
   </table>
 </div>
 
-<p>Tablo 3 ve Şekil 2 iki temel bulguyu öne çıkarır: (1) <b>Sıfır PPL Maliyetli DeltaNet Cerrahisi:</b> yalnızca <code>linear_attn.out_proj</code> katmanlarını düzenlemek 2B'de <b>+%8.00</b> (<i>p</i> = 0.0052) ve 4B'de <b>+%8.50</b> (<i>p</i> = 0.0015) artış sağlarken prompt perplexity'yi hafifçe <i>düşürmektedir</i> (&Delta;PPL = &minus;0.009); (2) <b>Nedensel Hassasiyet:</b> işaretin ters çevrilmesi (&alpha; = &minus;0.005) <code>Qwen3.5-4B</code>'de doğruluğu <b>&minus;%26.00</b> düşürerek +&alpha; ile &minus;&alpha; arasında 36.0 puanlık nedensel bir salınım (<i>p</i> = 0.0) yaratmaktadır.</p>
-
 <figure>
   <img src="{imgs['fig2_hybrid_deltanet_ablation']}" alt="Hibrit Bileşen Ayrıştırması">
-  <figcaption><b>Şekil 2:</b> <code>Qwen3.5-2B</code> ve <code>Qwen3.5-4B</code> üzerinde hibrit bileşen ayrıştırması. Tüm gruplar güçlü +&alpha; artışları ve &minus;&alpha; nedensel düşüşleri gösterirken, Gated DeltaNet (<code>linear_attn.out_proj</code>) sıfır perplexity maliyetiyle +%8.0&ndash;%8.5 kazanç sağlamaktadır.</figcaption>
+  <figcaption><b>Şekil 2:</b> <code>Qwen3.5-2B</code> ve <code>Qwen3.5-4B</code> üzerinde model-içi hibrit bileşen ayrıştırması. Tüm gruplar güçlü +&alpha; artışları ve &minus;&alpha; yön düşüşleri gösterirken, Gated DeltaNet (<code>linear_attn.out_proj</code>) ihmal edilebilir PPL değişimiyle +%8.0&ndash;%8.5 kazanç sağlamaktadır.</figcaption>
 </figure>
 
-<h3>5.3 Akıcılık Koruması ve 1-Epoch LoRA Karşılaştırması</h3>
-<p>Şekil 3, doğruluk artışını logaritmik perplexity kayması log<sub>10</sub>(PPL / PPL<sub>base</sub>) ile karşılaştırmaktadır. ASWS tüm ölçek ve rank değerlerinde sıfır kaymaya yakın güvenli bölgede kalırken, beyazlatılmamış ham gradyanlar dil modelini hızla bozmaktadır (<code>Qwen3.5-2B</code>'de <i>r</i> = 32, &alpha; = 0.020 için PPL = 440.9&times;10<sup>6</sup>).</p>
-<p>Aynı 250 <code>ARC-train</code> örneği üzerinde eğitilen 1-epoch ikili LoRA (62 AdamW adımı) ile kıyaslandığında: <code>Qwen3-0.6B</code>'de (500 soruluk OOD alt kümesi) ASWS, LoRA'yı hem hızda (139.1s vs. 404.0s, <b>2.9&times; daha hızlı</b>), hem <code>ARC-val</code>'da (%41.00 vs. %40.00), hem de OOD ortalamasında (%39.78 vs. %38.55; <code>MMLU-57</code> %37.33, <i>p</i> = 0.0414) geçmiştir. Büyük modellerde (1.7B, 2B, 4B) çok adımlı AdamW LoRA daha yüksek bir tavan skora ulaşırken (<code>Qwen3.5-4B</code>'de %75.68 vs. %63.82), ASWS ek parametre eklemeden tek bir kapalı-form lineer adımla LoRA kazanımının yaklaşık yarısı ila üçte ikisini yakalamaktadır.</p>
+<h3>5.3 Akıcılık, Hesaplama Maliyeti ve 1-Epoch LoRA Karşılaştırması</h3>
+<p>Şekil 3, doğruluk artışını logaritmik perplexity kayması log<sub>10</sub>(PPL / PPL<sub>base</sub>) ile karşılaştırmaktadır. Tablo 4 ise tüm modeller için kesin hiperparametreleri ve çalışma sürelerini 1-epoch ikili LoRA (250 <code>ARC-train</code> örneği üzerinde 62 AdamW adımı) ile yan yana sunmaktadır:</p>
+<ul>
+  <li><b>Doğruluk ve Akıcılık Dengesi:</b> Birleştirilmiş (merged) LoRA da çıkarım anında sıfır ek parametre getirir ve 1.7B, 2B, 4B modellerinde daha yüksek doğruluk ile daha düşük PPL elde eder (4B'de %75.68 vs. %63.82). Tek-seferlik ASWS ise AdamW optimizer durum belleği olmadan LoRA kazanımının yaklaşık yarısı ila üçte ikisini tek kapalı-form adımda yakalar.</li>
+  <li><b>Bellek ve Süre:</b> 8 GB dizüstü GPU'sunda (<code>Qwen3-0.6B</code>) ASWS <b>139.1s</b> sürede tamamlanarak LoRA'dan (404.0s) <b>2.9&times; daha hızlı</b> çalışmış ve eşleştirilmiş 500 soruluk runner OOD alt kümesinde LoRA'yı geçmiştir (%39.78 vs. %38.55; <code>MMLU</code> <i>p</i> = 0.0414, Tablo 2'deki tam <i>N</i> = 1.100 OOD değerlendirmesinden ayrıdır). 121 GB GX10 üzerinde ise optimize edilmemiş referans kodumuz tüm aday gruplar için tam <code>float32</code> yoğun SVD hesapladığından (317.6s&ndash;859.6s) tek gruplu <code>bfloat16</code> LoRA'dan (45.6s&ndash;113.2s) uzun sürmüştür; yalnızca seçilen grup üzerinde rastgeleleştirilmiş düşük-rank SVD (<code>torch.svd_lowrank</code>) kullanmak bu süreyi büyük ölçüde düşürecektir.</li>
+</ul>
+
+<div class="table-wrap">
+  <div class="table-caption"><b>Tablo 4:</b> Tekrarlanabilirlik için kesin hiperparametreler, donanım ve çalışma süresi kıyası (tüm ASWS koşuları &rho; = 0.2, <i>N</i><sub>train</sub> = 250 ile deterministiktir). LoRA aynı hedef grupta 1 epoch AdamW (<i>r</i> = 8, lr = 10<sup>&minus;4</sup>) eğitilir.</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="left">Model</th>
+        <th class="left">Donanım</th>
+        <th class="left">Hedef Grup</th>
+        <th>ASWS (<i>k</i>, &alpha;)</th>
+        <th>ASWS Süre (Top. + SVD)</th>
+        <th>LoRA Süre</th>
+        <th>LoRA Param.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="left"><code>Qwen3-0.6B</code></td><td class="left">RTX 5060 (8 GB)</td><td class="left"><code>mlp_all</code></td><td>(8, 0.005)</td><td class="best">139.1s (124.8 + 14.4)</td><td>404.0s</td><td>0.92M</td></tr>
+      <tr><td class="left"><code>Qwen3-1.7B</code></td><td class="left">GX10 (121 GB)</td><td class="left"><code>all_residual</code></td><td>(8, 0.003)</td><td>343.7s (232.8 + 110.9)</td><td>45.6s</td><td>2.75M</td></tr>
+      <tr><td class="left"><code>Qwen3.5-2B</code></td><td class="left">GX10 (121 GB)</td><td class="left"><code>mlp_linear_attn</code></td><td>(8, 0.008)</td><td>317.6s (223.6 + 94.0)</td><td>58.2s</td><td>1.18M</td></tr>
+      <tr><td class="left"><code>Qwen3.5-2B</code></td><td class="left">GX10 (121 GB)</td><td class="left"><code>mlp_all</code></td><td>(32, 0.020)</td><td>271.6s (195.3 + 76.3)</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr><td class="left"><code>Qwen3.5-4B</code></td><td class="left">GX10 (121 GB)</td><td class="left"><code>all_residual</code></td><td>(8, 0.005)</td><td>859.6s (554.6 + 305.0)</td><td>113.2s</td><td>4.72M</td></tr>
+    </tbody>
+  </table>
+</div>
 
 <figure class="narrow">
   <img src="{imgs['fig3_fluency_pareto']}" alt="Doğruluk vs Akıcılık Pareto">
-  <figcaption><b>Şekil 3:</b> Dört modelde doğruluk artışı vs. akıcılık kayması. ASWS güvenli akıcılık bölgesinde (PPL &le; 1.8&times; taban) kalırken Ham 1-Shot Gradyan felaket düzeyinde perplexity patlamalarına yol açmaktadır.</figcaption>
+  <figcaption><b>Şekil 3:</b> Dört modelde doğruluk artışı vs. akıcılık kayması. ASWS güvenli akıcılık bölgesinde (PPL &le; 1.8&times; taban) kalırken Ham 1-Shot Gradyan büyük adım boyutlarında felaket düzeyinde perplexity patlamalarına yol açmaktadır.</figcaption>
 </figure>
 
 <h2>6. Teşhis Ablasyonları ve Rejim Sınırı</h2>
 <p>Şekil 4, <code>Qwen3-0.6B</code> üzerindeki kontrollü ablasyonlarımızı özetlemektedir:</p>
 <ol>
   <li><b>Simetrik CSWS vs. ASWS:</b> İleri-geçişli doğrusal çapraz kovaryans <code>ARC-val</code>'da hem +&alpha; hem &minus;&alpha; için +%1.5 vererek Önerme 1'i doğrulamıştır.</li>
-  <li><b>Açık Uçlu CoT'de Kontrastif vs. Kontrastifsiz SFT:</b> Yalnızca pozitif <code>GSM8K</code> çözümleriyle (negatif kontrast olmadan) tek-seferlik cerrahi uygulamak <code>GSM8K</code> (<i>N</i> = 40) skorunu <b>%42.50'den %5.00'e</b> çökertmiş, baskın tekil vektör anında <code>&lt;eos&gt;</code> ürettiği için üretim süresi 205.8s'den 16.6s'ye düşmüştür. Ham gradyan ise tekrar döngüleriyle skoru <b>%0.00</b>'a düşürmüştür.</li>
-  <li><b>On-Policy Kontrastif <code>GSM8K-200</code> Rejim Sınırı:</b> 100 <code>GSM8K</code> eğitim probleminden modelin kendi yaptığı 56 hata çifti (<i>y</i><sup>+</sup>, <i>y</i><sup>&minus;</sup>) toplanıp <code>&lt;eos&gt;</code> çıkarıldığında erken durma tamamen ortadan kalkar ve 200 görülmemiş test probleminde tam doğruluk korunur (<b>%49.50</b> Baseline vs. <b>%49.50</b> ASWS; McNemar: 29 düzeldi, 29 bozuldu, <i>p</i> = 1.0), üretim süresi ise <b>%25.7</b> kısalır (1124.2s &rarr; 835.2s). Bu durum net bir rejim sınırı çizer: tek-seferlik lineer cerrahi ayırt edici karar sınırlarını keskinleştirmede (<code>ARC</code>, <code>OpenBookQA</code>, <code>MMLU</code>) çok etkilidir; ancak 150+ tokenlik doğrusal-olmayan matematik zincirleri çok adımlı yinelemeli güncellemeler veya RL gerektirir.</li>
+  <li><b>Açık Uçlu CoT'de Kontrastif vs. Kontrastifsiz SFT:</b> Yalnızca pozitif <code>GSM8K</code> [2] çözümleriyle (negatif kontrast olmadan) tek-seferlik cerrahi uygulamak <code>GSM8K</code> (<i>N</i> = 40) skorunu <b>%42.50'den %5.00'e</b> çökertmiş, baskın tekil vektör anında <code>&lt;eos&gt;</code> ürettiği için üretim süresi 205.8s'den 16.6s'ye düşmüştür. Ham gradyan ise tekrar döngüleriyle skoru <b>%0.00</b>'a düşürmüştür.</li>
+  <li><b>On-Policy Kontrastif <code>GSM8K-200</code> Rejim Sınırı:</b> 100 <code>GSM8K</code> eğitim probleminden modelin kendi yaptığı 56 hata çifti (<i>y</i><sup>+</sup>, <i>y</i><sup>&minus;</sup>) toplanıp <code>&lt;eos&gt;</code> çıkarıldığında erken durma tamamen ortadan kalkar ve 200 görülmemiş test probleminde tam doğruluk korunur (<b>%49.50</b> Baseline vs. <b>%49.50</b> ASWS; McNemar: 29 düzeldi, 29 bozuldu, <i>p</i> = 1.0), üretim süresi ise <b>%25.7</b> kısalır (1124.2s &rarr; 835.2s). Bu durum net bir ampirik rejim sınırı çizer: tek-seferlik lineer cerrahi ayırt edici çoktan seçmeli karar sınırlarını kalibre etmede (<code>ARC</code>, <code>OpenBookQA</code>, <code>MMLU</code>) çok etkilidir; ancak 150+ tokenlik doğrusal-olmayan matematik zincirleri çok adımlı yinelemeli güncellemeler veya RL gerektirir.</li>
 </ol>
 
 <figure>
   <img src="{imgs['fig4_diagnostic_ablations']}" alt="Teşhis Ablasyonları ve Rejim Sınırı">
-  <figcaption><b>Şekil 4:</b> (a) <code>Qwen3-0.6B</code> üzerinde çift taraflı kontrast ve kovaryans beyazlatmanın neden gerekli olduğunu gösteren ablasyonlar. (b) Ayırt edici/OOD görevleri ile 200 soruluk otoregresif <code>GSM8K</code> CoT arasındaki rejim sınırı.</figcaption>
+  <figcaption><b>Şekil 4:</b> (a) <code>Qwen3-0.6B</code> üzerinde çift taraflı kontrast ve kovaryans beyazlatmanın kararlılık için neden gerekli olduğunu gösteren ablasyonlar. (b) Ayırt edici/OOD görevleri (&alpha; = 0.005) ile 200 soruluk otoregresif <code>GSM8K</code> CoT arasındaki ampirik rejim sınırı.</figcaption>
 </figure>
 
 <h2>7. Kısıtlar ve Gelecek Çalışmalar</h2>
-<p>İlk olarak, tek-seferlik ASWS doğrusal bir rank-<i>k</i> düzeltmesidir; çok adımlı otoregresif matematikte (<code>GSM8K-200</code>) sıfır net kazanç sınırına çarpması, 3&ndash;5 küçük adımlı <i>yinelemeli ASWS</i> yaklaşımını doğal bir gelecek çalışma haline getirmektedir. İkinci olarak, deneylerimiz <code>Qwen3</code> ve <code>Qwen3.5</code> ailelerine odaklanmıştır; halihazırda kodumuzun desteklediği <code>Llama-3.2</code> ve <code>Gemma-3</code> modellerinde çapraz aile doğrulaması genelliği daha da güçlendirecektir. Son olarak, <i>C</i><sub>&ell;</sub> içine çok dilli genel alan çapa kovaryansı eklemek İngilizce dışı serbest üretimlerdeki küçük gerilemeleri ortadan kaldırabilir.</p>
+<p>İlk olarak, ana kazanımlarımız çoktan seçmeli testlerde uzunluk-normalize log-olasılık skorlamasıyla ölçülmüştür; ASWS'yi bağlamsal kalibrasyon (contextual calibration), az-örnekli istemleme, CAA [9], LASER [13] ve aynı normda rastgele rank-<i>k</i> kontrol yönleriyle doğrudan kıyaslamak önemli bir sonraki adımdır. İkinci olarak, tek-seferlik ASWS doğrusal bir rank-<i>k</i> düzeltmesidir ve <code>GSM8K-200</code>'de sıfır net kazanç sınırına çarpar; bu da 3&ndash;5 küçük adımlı <i>yinelemeli ASWS</i> yaklaşımını motive etmektedir. Üçüncü olarak, deneylerimiz <code>Qwen3</code> ve <code>Qwen3.5</code> ailelerine odaklanmıştır; kodumuzun desteklediği <code>Llama-3.2</code> ve <code>Gemma-3</code> modellerinde çapraz aile doğrulaması genelliği güçlendirecektir. Son olarak, tam <code>float32</code> SVD yerine rastgeleleştirilmiş düşük-rank SVD (<code>torch.svd_lowrank</code>) kullanmak 2B&ndash;4B+ modellerde çalışma süresini önemli ölçüde hızlandıracaktır.</p>
 
 <h2>8. Sonuç</h2>
-<p>Bu çalışmada zorlayıcı yanlış seçenek duyarlılığını, giriş kovaryans beyazlatmasını ve ilk-<i>k</i> SVD gürültü gidermeyi birleştiren tek-seferlik kapalı-form ağırlık cerrahisi yöntemi <b>ASWS</b>'yi sunduk. 0.6B&ndash;4B arası saf ve 3:1 hibrit modellerde ASWS, eğitim döngüsü veya çıkarım ek yükü olmadan hiç görülmemiş <code>ARC-Challenge</code> test setinde +%4.52 ila +%12.62 ve OOD testlerinde +%2.16 ila +%5.40 artış sağlarken; hibrit mimarilerdeki Gated DeltaNet katmanlarının sıfır perplexity maliyetiyle +%8.0&ndash;%8.5 oranında düzenlenebileceğini ortaya koymuştur.</p>
+<p>Bu çalışmada zorlayıcı yanlış seçenek duyarlılığını, giriş kovaryans beyazlatmasını ve ilk-<i>k</i> SVD gürültü gidermeyi birleştiren deterministik tek-seferlik ağırlık cerrahisi yöntemi <b>ASWS</b>'yi sunduk. 0.6B&ndash;4B arası saf ve 3:1 hibrit modellerde ASWS, eğitim döngüsü veya optimizer durum belleği olmadan <code>ARC-Challenge</code> test setinde +%4.52 ila +%12.62 ve makro OOD testlerinde +%2.16 ila +%5.40 artış sağlarken; hibrit mimarilerdeki Gated DeltaNet katmanlarının ihmal edilebilir perplexity değişimiyle +%8.0&ndash;%8.5 oranında düzenlenebileceğini ortaya koymuştur.</p>
 
 <h2>Kaynakça</h2>
 {REFS_HTML}
