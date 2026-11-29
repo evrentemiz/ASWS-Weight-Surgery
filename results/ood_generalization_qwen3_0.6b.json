@@ -1,0 +1,107 @@
+{
+  "model": "C:\\Users\\Evren\\Desktop\\Demo_Proje\\Hybrid_Weight_Surgery\\models\\Qwen3-0.6B",
+  "source_train": "ARC-Challenge train (250)",
+  "module": "mlp.down_proj",
+  "rank": 8,
+  "ridge": 0.2,
+  "baseline": {
+    "OpenBookQA": {
+      "benchmark": "OpenBookQA",
+      "n": 500,
+      "correct": 174,
+      "accuracy": 34.8,
+      "elapsed_s": 45.86
+    },
+    "HellaSwag": {
+      "benchmark": "HellaSwag",
+      "n": 300,
+      "correct": 124,
+      "accuracy": 41.33,
+      "elapsed_s": 28.36
+    },
+    "MMLU-57": {
+      "benchmark": "MMLU-57",
+      "n": 300,
+      "correct": 96,
+      "accuracy": 32.0,
+      "elapsed_s": 28.01
+    },
+    "OOD_Avg": 36.04,
+    "prompt_ppl": 21.781
+  },
+  "raw_grad_005": {
+    "OpenBookQA": {
+      "benchmark": "OpenBookQA",
+      "n": 500,
+      "correct": 144,
+      "accuracy": 28.8,
+      "elapsed_s": 44.93
+    },
+    "HellaSwag": {
+      "benchmark": "HellaSwag",
+      "n": 300,
+      "correct": 121,
+      "accuracy": 40.33,
+      "elapsed_s": 35.26
+    },
+    "MMLU-57": {
+      "benchmark": "MMLU-57",
+      "n": 300,
+      "correct": 84,
+      "accuracy": 28.0,
+      "elapsed_s": 27.46
+    },
+    "OOD_Avg": 32.38,
+    "prompt_ppl": 370.56
+  },
+  "asws_005": {
+    "OpenBookQA": {
+      "benchmark": "OpenBookQA",
+      "n": 500,
+      "correct": 191,
+      "accuracy": 38.2,
+      "elapsed_s": 55.25
+    },
+    "HellaSwag": {
+      "benchmark": "HellaSwag",
+      "n": 300,
+      "correct": 128,
+      "accuracy": 42.67,
+      "elapsed_s": 26.55
+    },
+    "MMLU-57": {
+      "benchmark": "MMLU-57",
+      "n": 300,
+      "correct": 109,
+      "accuracy": 36.33,
+      "elapsed_s": 27.96
+    },
+    "OOD_Avg": 39.07,
+    "prompt_ppl": 22.446
+  },
+  "asws_003": {
+    "OpenBookQA": {
+      "benchmark": "OpenBookQA",
+      "n": 500,
+      "correct": 196,
+      "accuracy": 39.2,
+      "elapsed_s": 50.51
+    },
+    "HellaSwag": {
+      "benchmark": "HellaSwag",
+      "n": 300,
+      "correct": 125,
+      "accuracy": 41.67,
+      "elapsed_s": 26.99
+    },
+    "MMLU-57": {
+      "benchmark": "MMLU-57",
+      "n": 300,
+      "correct": 109,
+      "accuracy": 36.33,
+      "elapsed_s": 27.72
+    },
+    "OOD_Avg": 39.07,
+    "prompt_ppl": 22.079
+  }
+}

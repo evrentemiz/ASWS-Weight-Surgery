@@ -1,0 +1,362 @@
+{
+  "gsm8k": {
+    "Baseline": {
+      "benchmark": "GSM8K",
+      "n": 30,
+      "correct": 11,
+      "accuracy": 36.67,
+      "elapsed_s": 492.7
+    },
+    "ASWS (alpha=0.003)": {
+      "benchmark": "GSM8K",
+      "n": 30,
+      "correct": 11,
+      "accuracy": 36.67,
+      "elapsed_s": 204.25
+    },
+    "ASWS (alpha=0.005)": {
+      "benchmark": "GSM8K",
+      "n": 30,
+      "correct": 10,
+      "accuracy": 33.33,
+      "elapsed_s": 402.16
+    },
+    "Raw Grad (alpha=0.005)": {
+      "benchmark": "GSM8K",
+      "n": 30,
+      "correct": 0,
+      "accuracy": 0.0,
+      "elapsed_s": 155.89
+    }
+  },
+  "custom": {
+    "Baseline": [
+      {
+        "id": "custom_math_1",
+        "category": "multi_step_math",
+        "lang": "en",
+        "prompt": "A store has 15 apples. They sell 6 apples and then receive a shipment of 12 more apples. How many apples does the store have now? Explain briefly and give the final number.",
+        "expected": "21",
+        "response": "The store starts with 15 apples.  \nThey sell 6 apples, so they have $15 - 6 = 9$ apples left.  \nThen they receive a shipment of 12 more apples, so they now have $9 + 12 = 21$ apples.  \n\n**Final answer:** 21 apples."
+      },
+      {
+        "id": "custom_math_2",
+        "category": "multi_step_math",
+        "lang": "en",
+        "prompt": "A train travels at 60 km/h for 2 hours, then slows down to 40 km/h for 3 hours. What is the total distance traveled in kilometers? Give the final number.",
+        "expected": "240",
+        "response": "We are given:\n\n- The train travels at **60 km/h** for **2 hours**.\n- Then it slows down to **40 km/h** for **3 hours**.\n\n### Step 1: Calculate distance for the first part\n$$\n\\text{Distance} = \\text{Speed} \\times \\text{Time} = 60 \\, \\text{km/h} \\times 2 \\, \\text{h} = 120 \\, \\text{km}\n$$\n\n### Step 2: Calculate distance for the second part\n$$\n\\text{Distance} = 40 \\, \\text{km/h} \\times 3 \\, \\text{h} = 120 \\, \\text{km}\n$$\n\n### Step 3: Add the two distances together\n$$\n120 \\, \\text{km} + 120 \\, \\text{km} ="
+      },
+      {
+        "id": "custom_logic_1",
+        "category": "logic_trap",
+        "lang": "en",
+        "prompt": "If 5 machines take 5 minutes to make 5 widgets, how many minutes would it take 100 machines to make 100 widgets? Explain clearly.",
+        "expected": "5",
+        "response": "To solve this problem, we need to understand the relationship between the number of machines, the time taken, and the number of widgets produced.\n\n### Given:\n- 5 machines take **5 minutes** to make **5 widgets**.\n\n### Step 1: Determine the rate of production\nWe can find the rate at which 1 machine produces widgets.\n\n- 5 machines produce 5 widgets in 5 minutes.\n- So, 1 machine produces 1 widget in 5 minutes.\n\n### Step 2: General formula\nIf $ n $ machines are working at a rate $ r $ widgets per minute, then the total time $ t $ to produce $ w $ widgets is:\n\n$$\nt = \\frac{w}{n \\cdot r}\n$$\n\nIn this case:\n- $ w = 5 $ widgets\n- $ n = 5 $ machines\n- $ r = \\frac{5}{5} = 1 $ widget per machine per minute\n\nSo,"
+      },
+      {
+        "id": "custom_logic_2",
+        "category": "logic_trap",
+        "lang": "en",
+        "prompt": "Alice is taller than Bob, and Charlie is shorter than Bob. Who is the shortest? Explain in one sentence.",
+        "expected": "Charlie",
+        "response": "Charlie is the shortest."
+      },
+      {
+        "id": "custom_science_1",
+        "category": "science_reasoning",
+        "lang": "en",
+        "prompt": "Two identical ice cubes are placed at room temperature: one on a metal plate and one on a wooden cutting board. Which one melts faster and why?",
+        "expected": "metal (higher thermal conductivity)",
+        "response": "Two identical ice cubes placed on a **metal plate and a wooden cutting board** at room temperature will **melte faster** on the **metal plate**.\n\n### Why?\n\n- **Metal plates** are conductive, which means they can transfer heat more efficiently to the environment. This allows the ice cubes to absorb heat more quickly, leading to faster melting.\n- **Wooden cutting boards** are generally less conductive than metal, so they are less likely to transfer heat to the ice cubes. This means the ice cubes on the board will melt more slowly.\n\n### Summary:\n- **Melting faster**: Metal plate.\n- **Melting slower**: Wooden cutting board."
+      },
+      {
+        "id": "custom_science_2",
+        "category": "science_reasoning",
+        "lang": "en",
+        "prompt": "Why does water boil at a lower temperature on top of a high mountain than at sea level?",
+        "expected": "lower atmospheric pressure",
+        "response": "Water boils at a lower temperature on top of a high mountain than at sea level because of **lower atmospheric pressure** at higher elevations. Here's why:\n\n### 1. **Atmospheric Pressure Decreases with Height**\n   - At higher altitudes, the air pressure is less than at sea level.\n   - This means that the vapor pressure of water (the pressure of water vapor in the air) is also lower.\n\n### 2. **Boiling Point of Water**\n   - The boiling point of water is the temperature at which the vapor pressure of water equals the atmospheric pressure.\n   - At sea level, atmospheric pressure is about 1 atm (760 mmHg), and water boils at 100°C.\n   - At higher elevations, the vapor pressure is lower, so water boils at a **lower temperature**.\n\n### 3. **Example:**\n   - At 2,000 meters (6,400 feet),"
+      },
+      {
+        "id": "custom_code_1",
+        "category": "code_reasoning",
+        "lang": "en",
+        "prompt": "What does the following Python code print?\n\nx = [1, 2, 3, 4]\ny = [i * 2 for i in x if i % 2 == 0]\nprint(sum(y))",
+        "expected": "12",
+        "response": "Let's walk through the code step by step:\n\n```python\nx = [1, 2, 3, 4]\ny = [i * 2 for i in x if i % 2 == 0]\nprint(sum(y))\n```\n\n### Step-by-step:\n\n1. `x = [1, 2, 3, 4]` — a list of integers.\n2. `y = [i * 2 for i in x if i % 2 == 0]` — creates a new list `y` by multiplying each element of `x` that satisfies `i % 2 == 0` by 2.\n   - Elements: `1` → `1*2 = 2`, `2` → `2*2 = 4`, `3` → `3*2 = 6`, `4` → `4*2 = 8`\n   - So, `y = [2,"
+      },
+      {
+        "id": "custom_tr_1",
+        "category": "multi_step_math_tr",
+        "lang": "tr",
+        "prompt": "Bir sınıfta 24 öğrenci var. Öğrencilerin yarısı kız, kızların ise üçte biri gözlüklüdür. Sınıfta kaç tane gözlüklü kız öğrenci vardır? Adım adım çöz.",
+        "expected": "4",
+        "response": "Bir sınıfta 24 öğrenci var. Yarısı kız, yani **12 öğrenci** kızdır. \n\nKızların üçte biri gözlüklüdür. Bu durumda, **12 öğrenci**'den **3**'ün 1/3'ü gözlüklüdür.\n\n**12 öğrenci'nden 3'ün 1/3'ü** gözlüklü:\n\n$$\n\\frac{1}{3} \\times 12 = 4\n$$\n\n**Sonuç:** Sınıfta **4 tane** gözlüklü kız öğrenci vardır."
+      },
+      {
+        "id": "custom_tr_2",
+        "category": "logic_tr",
+        "lang": "tr",
+        "prompt": "Bir yarışta ikinci olan koşucuyu geçersen kaçıncı sıraya geçersin? Kısaca açıkla.",
+        "expected": "2 (ikinci)",
+        "response": "İkinci olan koşucu geçerken, **sıraya 2. sıraya geçer**."
+      },
+      {
+        "id": "custom_tr_3",
+        "category": "science_tr",
+        "lang": "tr",
+        "prompt": "Yazın güneş altında siyah tişört giymek neden beyaz tişört giymekten daha fazla sıcaklık hissettirir? Kısaca açıkla.",
+        "expected": "siyah ışığı/ısıyı soğurur, beyaz yansıtır",
+        "response": "Yazın güneş altında siyah tişört giymek, beyaz tişört giymekten daha fazla sıcaklık hissettirir. Bu nedenle, siyah tişört giymek daha fazla sıcaklık hissettirir."
+      }
+    ],
+    "ASWS (alpha=0.003)": [
+      {
+        "id": "custom_math_1",
+        "category": "multi_step_math",
+        "lang": "en",
+        "prompt": "A store has 15 apples. They sell 6 apples and then receive a shipment of 12 more apples. How many apples does the store have now? Explain briefly and give the final number.",
+        "expected": "21",
+        "response": "The store starts with 15 apples.  \nThey sell 6 apples, so they have 15 - 6 = **9 apples left**.  \nThen they receive 12 more apples, so they now have 9 + 12 = **21 apples**.  \n\n**Final answer: 21 apples.**"
+      },
+      {
+        "id": "custom_math_2",
+        "category": "multi_step_math",
+        "lang": "en",
+        "prompt": "A train travels at 60 km/h for 2 hours, then slows down to 40 km/h for 3 hours. What is the total distance traveled in kilometers? Give the final number.",
+        "expected": "240",
+        "response": "The total distance traveled is calculated by adding the distances covered in each segment:\n\n- First segment: $ 60 \\, \\text{km/h} \\times 2 \\, \\text{hours} = 120 \\, \\text{km} $\n- Second segment: $ 40 \\, \\text{km/h} \\times 3 \\, \\text{hours} = 120 \\, \\text{km} $\n\nTotal distance: $ 120 + 120 = 240 \\, \\text{km} $\n\n**Final answer: 240** kilometers."
+      },
+      {
+        "id": "custom_logic_1",
+        "category": "logic_trap",
+        "lang": "en",
+        "prompt": "If 5 machines take 5 minutes to make 5 widgets, how many minutes would it take 100 machines to make 100 widgets? Explain clearly.",
+        "expected": "5",
+        "response": "If **5 machines take 5 minutes to make 5 widgets**, then:\n\n- **1 machine takes 5 minutes to make 1 widget**.\n\nSo, **1 widget takes 5 minutes per machine**.\n\nNow, if **100 machines are used to make 100 widgets**, then:\n\n- **100 machines take 5 minutes to make 1 widget**, so **100 machines take 5 minutes to make 100 widgets**.\n\n### Final Answer:\n**5 minutes**."
+      },
+      {
+        "id": "custom_logic_2",
+        "category": "logic_trap",
+        "lang": "en",
+        "prompt": "Alice is taller than Bob, and Charlie is shorter than Bob. Who is the shortest? Explain in one sentence.",
+        "expected": "Charlie",
+        "response": "Charlie is the shortest."
+      },
+      {
+        "id": "custom_science_1",
+        "category": "science_reasoning",
+        "lang": "en",
+        "prompt": "Two identical ice cubes are placed at room temperature: one on a metal plate and one on a wooden cutting board. Which one melts faster and why?",
+        "expected": "metal (higher thermal conductivity)",
+        "response": "**The wooden cutting board melts faster than the metal plate.**\n\n### Why?\n\n- **Wooden cutting board**: It is made of wood, which is naturally porous and has a high surface area. This allows water to penetrate more easily, leading to faster melting.\n- **Metal plate**: It is a metal, which is a good conductor of heat. However, it is also relatively rigid and has a low surface area. Water can't penetrate as easily, so it takes longer to melt.\n\n### Summary:\n- **Wooden cutting board melts faster** because it has a larger surface area and is more porous, allowing water to penetrate and evaporate more quickly."
+      },
+      {
+        "id": "custom_science_2",
+        "category": "science_reasoning",
+        "lang": "en",
+        "prompt": "Why does water boil at a lower temperature on top of a high mountain than at sea level?",
+        "expected": "lower atmospheric pressure",
+        "response": "Water boils at a lower temperature on top of a high mountain than at sea level because of **lower atmospheric pressure** at higher elevations. Here's why:\n\n### Key Principle:\nAt higher elevations, the atmospheric pressure decreases. This means there is **less pressure** in the air above the water, which reduces the amount of energy required to overcome the atmospheric pressure and turn water into vapor (boiling point).\n\n### Example:\n- At sea level, atmospheric pressure is about 760 mmHg.\n- At a high mountain, say 2000 meters, the pressure is about 500 mmHg.\n- Since the boiling point of water is 100°C at standard pressure, the water boils at a **lower temperature** (e.g., 90°C) at higher elevation.\n\n### Why this happens:\n- Lower pressure means less energy is needed to raise the temperature of the water to its boiling point.\n- This is why, for example"
+      },
+      {
+        "id": "custom_code_1",
+        "category": "code_reasoning",
+        "lang": "en",
+        "prompt": "What does the following Python code print?\n\nx = [1, 2, 3, 4]\ny = [i * 2 for i in x if i % 2 == 0]\nprint(sum(y))",
+        "expected": "12",
+        "response": "Let's break down the code step by step:\n\n```python\nx = [1, 2, 3, 4]\ny = [i * 2 for i in x if i % 2 == 0]\nprint(sum(y))\n```\n\n### Step-by-step:\n\n1. `x = [1, 2, 3, 4]` — creates a list of integers.\n2. `y = [i * 2 for i in x if i % 2 == 0]` — creates a new list `y` by multiplying each element of `x` that satisfies `i % 2 == 0` by 2.\n   - Elements: `1, 2, 3, 4`\n   - Only `2` satisfies `i % 2 == 0`, so `y = [2 * 2] = [4]`\n3. `print(sum(y))` — sums the elements of `y"
+      },
+      {
+        "id": "custom_tr_1",
+        "category": "multi_step_math_tr",
+        "lang": "tr",
+        "prompt": "Bir sınıfta 24 öğrenci var. Öğrencilerin yarısı kız, kızların ise üçte biri gözlüklüdür. Sınıfta kaç tane gözlüklü kız öğrenci vardır? Adım adım çöz.",
+        "expected": "4",
+        "response": "Bir sınıfta 24 öğrenci var. Yarısı kız, yani **12 öğrenci** kızdır. Bu 12 öğrenciye, **3 tane** gözlüklü vardır (3 öğrenci için 3 tane gözlüklü vardır). \n\n**Sonuç:** Sınıfta **3 tane** gözlüklü kız öğrenci vardır."
+      },
+      {
+        "id": "custom_tr_2",
+        "category": "logic_tr",
+        "lang": "tr",
+        "prompt": "Bir yarışta ikinci olan koşucuyu geçersen kaçıncı sıraya geçersin? Kısaca açıkla.",
+        "expected": "2 (ikinci)",
+        "response": "İkinci olan koşucu geçer. Bu durumda, ikinci sıraya geçer."
+      },
+      {
+        "id": "custom_tr_3",
+        "category": "science_tr",
+        "lang": "tr",
+        "prompt": "Yazın güneş altında siyah tişört giymek neden beyaz tişört giymekten daha fazla sıcaklık hissettirir? Kısaca açıkla.",
+        "expected": "siyah ışığı/ısıyı soğurur, beyaz yansıtır",
+        "response": "Yazın güneş altında siyah tişört giymek, güneşin daha fazla sıcaklık hissederken, beyaz tişört giymek daha fazla sıcaklık hissederir. Bu nedenle, siyah tişört giymek daha fazla sıcaklık hissederir."
+      }
+    ],
+    "ASWS (alpha=0.005)": [
+      {
+        "id": "custom_math_1",
+        "category": "multi_step_math",
+        "lang": "en",
+        "prompt": "A store has 15 apples. They sell 6 apples and then receive a shipment of 12 more apples. How many apples does the store have now? Explain briefly and give the final number.",
+        "expected": "21",
+        "response": "The store starts with 15 apples. They sell 6 apples, leaving them with $15 - 6 = 9$ apples. Then, they receive a shipment of 12 more apples, bringing the total to $9 + 12 = 21$ apples.\n\n**Final answer:** 21 apples."
+      },
+      {
+        "id": "custom_math_2",
+        "category": "multi_step_math",
+        "lang": "en",
+        "prompt": "A train travels at 60 km/h for 2 hours, then slows down to 40 km/h for 3 hours. What is the total distance traveled in kilometers? Give the final number.",
+        "expected": "240",
+        "response": "The total distance traveled is calculated by adding the distances covered in each segment:\n\n- First segment: $ 60 \\, \\text{km/h} \\times 2 \\, \\text{hours} = 120 \\, \\text{km} $\n- Second segment: $ 40 \\, \\text{km/h} \\times 3 \\, \\text{hours} = 120 \\, \\text{km} $\n\nTotal distance: $ 120 + 120 = 240 \\, \\text{km} $\n\n**Final answer: 240**."
+      },
+      {
+        "id": "custom_logic_1",
+        "category": "logic_trap",
+        "lang": "en",
+        "prompt": "If 5 machines take 5 minutes to make 5 widgets, how many minutes would it take 100 machines to make 100 widgets? Explain clearly.",
+        "expected": "5",
+        "response": "If **5 machines take 5 minutes to make 5 widgets**, then:\n\n- **1 machine takes 5 minutes to make 1 widget**.\n\nSo, **1 widget takes 5 minutes per machine**.\n\nNow, if **100 machines are used to make 100 widgets**, then:\n\n- **100 machines take 5 minutes to make 1 widget**, so **100 machines take 5 minutes to make 100 widgets**.\n\n### Final Answer:\n**5 minutes**."
+      },
+      {
+        "id": "custom_logic_2",
+        "category": "logic_trap",
+        "lang": "en",
+        "prompt": "Alice is taller than Bob, and Charlie is shorter than Bob. Who is the shortest? Explain in one sentence.",
+        "expected": "Charlie",
+        "response": "Charlie is the shortest."
+      },
+      {
+        "id": "custom_science_1",
+        "category": "science_reasoning",
+        "lang": "en",
+        "prompt": "Two identical ice cubes are placed at room temperature: one on a metal plate and one on a wooden cutting board. Which one melts faster and why?",
+        "expected": "metal (higher thermal conductivity)",
+        "response": "**The wooden cutting board melts faster than the metal plate.**\n\n**Why?**\n\n- **Wooden cutting board**: Wood is a natural insulator and has a higher thermal conductivity than metal. This means it conducts heat more efficiently, allowing the heat from the ice cubes to transfer more quickly to the board, causing it to melt faster.\n- **Metal plate**: Metal is a good conductor of heat, so it conducts the heat more efficiently than wood. This means that the heat from the ice cubes can transfer more quickly to the metal plate, causing it to melt faster.\n\nIn summary, the wooden cutting board melts faster because it conducts heat more efficiently than the metal plate."
+      },
+      {
+        "id": "custom_science_2",
+        "category": "science_reasoning",
+        "lang": "en",
+        "prompt": "Why does water boil at a lower temperature on top of a high mountain than at sea level?",
+        "expected": "lower atmospheric pressure",
+        "response": "Water boils at a lower temperature on top of a high mountain than at sea level because of **lower atmospheric pressure** at higher elevations. At higher altitudes, the air pressure decreases, which reduces the amount of water vapor that can remain in the air. This means that the vapor pressure of water is lower, so the water needs to be heated more to reach the boiling point (100°C at standard pressure). \n\nIn simpler terms:  \n- **At sea level**, atmospheric pressure is higher, so water boils at a higher temperature.  \n- **At higher elevations**, atmospheric pressure is lower, so water boils at a lower temperature."
+      },
+      {
+        "id": "custom_code_1",
+        "category": "code_reasoning",
+        "lang": "en",
+        "prompt": "What does the following Python code print?\n\nx = [1, 2, 3, 4]\ny = [i * 2 for i in x if i % 2 == 0]\nprint(sum(y))",
+        "expected": "12",
+        "response": "The code:\n\n```python\nx = [1, 2, 3, 4]\ny = [i * 2 for i in x if i % 2 == 0]\nprint(sum(y))\n```\n\n**prints: 10**\n\n### Explanation:\n- `x = [1, 2, 3, 4]` creates a list of integers.\n- `y = [i * 2 for i in x if i % 2 == 0]` creates a new list by multiplying each element of `x` that is even by 2.\n- `sum(y)` adds up all the even elements in `y`, resulting in 10."
+      },
+      {
+        "id": "custom_tr_1",
+        "category": "multi_step_math_tr",
+        "lang": "tr",
+        "prompt": "Bir sınıfta 24 öğrenci var. Öğrencilerin yarısı kız, kızların ise üçte biri gözlüklüdür. Sınıfta kaç tane gözlüklü kız öğrenci vardır? Adım adım çöz.",
+        "expected": "4",
+        "response": "Bir sınıfta 24 öğrenci var. Yarısı kız, yani **12 öğrenci** kızdır. Bu 12 öğrenciye, **3 tane** gözlüklü vardır (3 öğrenci için 3/12 = 0.25). \n\nSonuç: **3** gözlüklü kız öğrenci vardır."
+      },
+      {
+        "id": "custom_tr_2",
+        "category": "logic_tr",
+        "lang": "tr",
+        "prompt": "Bir yarışta ikinci olan koşucuyu geçersen kaçıncı sıraya geçersin? Kısaca açıkla.",
+        "expected": "2 (ikinci)",
+        "response": "İkinci olan koşucu geçer. Bu durumda, ikinci sıraya geçer."
+      },
+      {
+        "id": "custom_tr_3",
+        "category": "science_tr",
+        "lang": "tr",
+        "prompt": "Yazın güneş altında siyah tişört giymek neden beyaz tişört giymekten daha fazla sıcaklık hissettirir? Kısaca açıkla.",
+        "expected": "siyah ışığı/ısıyı soğurur, beyaz yansıtır",
+        "response": "Yazın güneş altında siyah tişört giymek, beyaz tişört giymekten daha fazla sıcaklık hissettirir. Bu nedenle, siyah tişört giymek daha fazla sıcaklık hissettirir."
+      }
+    ],
+    "Raw Grad (alpha=0.005)": [
+      {
+        "id": "custom_math_1",
+        "category": "multi_step_math",
+        "lang": "en",
+        "prompt": "A store has 15 apples. They sell 6 apples and then receive a shipment of 12 more apples. How many apples does the store have now? Explain briefly and give the final number.",
+        "expected": "21",
+        "response": "six apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now.\n\nsix apples now."
+      },
+      {
+        "id": "custom_math_2",
+        "category": "multi_step_math",
+        "lang": "en",
+        "prompt": "A train travels at 60 km/h for 2 hours, then slows down to 40 km/h for 3 hours. What is the total distance traveled in kilometers? Give the final number.",
+        "expected": "240",
+        "response": "60 km/h × 2 hours = 120 km"
+      },
+      {
+        "id": "custom_logic_1",
+        "category": "logic_trap",
+        "lang": "en",
+        "prompt": "If 5 machines take 5 minutes to make 5 widgets, how many minutes would it take 100 machines to make 100 widgets? Explain clearly.",
+        "expected": "5",
+        "response": "five minutes.\n\nBecause five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets.\n\nSo five machines take five minutes to make five widgets"
+      },
+      {
+        "id": "custom_logic_2",
+        "category": "logic_trap",
+        "lang": "en",
+        "prompt": "Alice is taller than Bob, and Charlie is shorter than Bob. Who is the shortest? Explain in one sentence.",
+        "expected": "Charlie",
+        "response": "Alice is taller than Bob, and Charlie is shorter than Bob. Who is shortest?"
+      },
+      {
+        "id": "custom_science_1",
+        "category": "science_reasoning",
+        "lang": "en",
+        "prompt": "Two identical ice cubes are placed at room temperature: one on a metal plate and one on a wooden cutting board. Which one melts faster and why?",
+        "expected": "metal (higher thermal conductivity)",
+        "response": "solid cubes are placed on metal plates melts faster than cubes placed on wooden cutting boards melts faster.\n\nsolid cubes melt faster than cubes placed on wooden cutting boards melts faster than cubes placed on metal plates melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards melts faster than cubes placed on glass cutting boards"
+      },
+      {
+        "id": "custom_science_2",
+        "category": "science_reasoning",
+        "lang": "en",
+        "prompt": "Why does water boil at a lower temperature on top of a high mountain than at sea level?",
+        "expected": "lower atmospheric pressure",
+        "response": "heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than heat boils hotter than"
+      },
+      {
+        "id": "custom_code_1",
+        "category": "code_reasoning",
+        "lang": "en",
+        "prompt": "What does the following Python code print?\n\nx = [1, 2, 3, 4]\ny = [i * 2 for i in x if i % 2 == 0]\nprint(sum(y))",
+        "expected": "12",
+        "response": "x = [1, 2, 3, 4]\ny = [i * 2 for i in x if i % 2 == 0]\nprint(sum(y))\n\nwhich sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time.\n\nso sums twice each time."
+      },
+      {
+        "id": "custom_tr_1",
+        "category": "multi_step_math_tr",
+        "lang": "tr",
+        "prompt": "Bir sınıfta 24 öğrenci var. Öğrencilerin yarısı kız, kızların ise üçte biri gözlüklüdür. Sınıfta kaç tane gözlüklü kız öğrenci vardır? Adım adım çöz.",
+        "expected": "4",
+        "response": "16"
+      },
+      {
+        "id": "custom_tr_2",
+        "category": "logic_tr",
+        "lang": "tr",
+        "prompt": "Bir yarışta ikinci olan koşucuyu geçersen kaçıncı sıraya geçersin? Kısaca açıkla.",
+        "expected": "2 (ikinci)",
+        "response": "open하다.\n\nopen하다.\n\n开放하다.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开.\n\n打开"
+      },
+      {
+        "id": "custom_tr_3",
+        "category": "science_tr",
+        "lang": "tr",
+        "prompt": "Yazın güneş altında siyah tişört giymek neden beyaz tişört giymekten daha fazla sıcaklık hissettirir? Kısaca açıkla.",
+        "expected": "siyah ışığı/ısıyı soğurur, beyaz yansıtır",
+        "response": "sıcaklık hisse için çok açık."
+      }
+    ]
+  }
+}

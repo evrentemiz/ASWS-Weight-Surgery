@@ -1,0 +1,14 @@
+# ASUS Ascent GX10 (NVIDIA DGX OS / ARM64 GB10) Requirements
+# PyTorch with CUDA is pre-installed in NVIDIA NGC PyTorch containers or DGX OS venv.
+# Install latest transformers from GitHub main if Qwen3.5 (Gated DeltaNet) is not yet in your stable release:
+#   pip install "transformers @ git+https://github.com/huggingface/transformers.git@main"
+
+transformers>=4.52.0
+accelerate>=1.0.0
+datasets>=3.0.0
+safetensors>=0.4.3
+scipy>=1.13.0
+numpy>=1.26.0
+tqdm>=4.66.0
+pillow>=10.0.0
+torchvision

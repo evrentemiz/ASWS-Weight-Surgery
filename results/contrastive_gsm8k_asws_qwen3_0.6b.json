@@ -1,0 +1,57 @@
+{
+  "model": "C:\\Users\\Evren\\Desktop\\Demo_Proje\\Hybrid_Weight_Surgery\\models\\Qwen3-0.6B",
+  "n_scan": 80,
+  "n_mistake_pairs": 43,
+  "rank": 8,
+  "ridge": 0.3,
+  "baseline": {
+    "gsm8k_correct": 17,
+    "gsm8k_n": 40,
+    "gsm8k_acc": 42.5,
+    "gsm8k_time_s": 366.71,
+    "arc_100": 38.0,
+    "ppl": 21.781
+  },
+  "sweep": [
+    {
+      "alpha": 0.002,
+      "gsm8k_correct": 22,
+      "gsm8k_n": 40,
+      "gsm8k_acc": 55.0,
+      "gsm8k_delta": 12.5,
+      "gsm8k_time_s": 112.99,
+      "arc_100": 39.0,
+      "ppl": 22.594
+    },
+    {
+      "alpha": 0.004,
+      "gsm8k_correct": 15,
+      "gsm8k_n": 40,
+      "gsm8k_acc": 37.5,
+      "gsm8k_delta": -5.0,
+      "gsm8k_time_s": 207.36,
+      "arc_100": 39.0,
+      "ppl": 23.885
+    },
+    {
+      "alpha": 0.007,
+      "gsm8k_correct": 13,
+      "gsm8k_n": 40,
+      "gsm8k_acc": 32.5,
+      "gsm8k_delta": -10.0,
+      "gsm8k_time_s": 223.97,
+      "arc_100": 40.0,
+      "ppl": 27.084
+    },
+    {
+      "alpha": -0.004,
+      "gsm8k_correct": 11,
+      "gsm8k_n": 40,
+      "gsm8k_acc": 27.5,
+      "gsm8k_delta": -15.0,
+      "gsm8k_time_s": 234.17,
+      "arc_100": 39.0,
+      "ppl": 21.275
+    }
+  ]
+}

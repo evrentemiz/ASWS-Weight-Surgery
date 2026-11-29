@@ -1,0 +1,26 @@
+[project]
+name = "hybrid-weight-surgery"
+version = "0.1.0"
+description = "Spectral and activation-guided weight surgery for hybrid Gated DeltaNet + Full Attention SLMs"
+requires-python = ">=3.11"
+dependencies = [
+    "torch",
+    "torchvision",
+    "transformers>=4.52.0",
+    "accelerate>=1.0.0",
+    "datasets>=3.0.0",
+    "safetensors>=0.4.0",
+    "scipy>=1.13.0",
+    "numpy>=1.26.0",
+    "pillow>=10.0.0",
+    "tqdm>=4.66.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }

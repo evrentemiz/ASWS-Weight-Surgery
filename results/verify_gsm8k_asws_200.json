@@ -1,0 +1,35 @@
+{
+  "model": "C:\\Users\\Evren\\Desktop\\Demo_Proje\\Hybrid_Weight_Surgery\\models\\Qwen3-0.6B",
+  "n_scan_train": 100,
+  "n_mistake_pairs": 56,
+  "alpha": 0.002,
+  "rank": 8,
+  "ridge": 0.3,
+  "baseline": {
+    "gsm8k_correct": 99,
+    "gsm8k_n": 200,
+    "gsm8k_acc": 49.5,
+    "gsm8k_time_s": 1124.2,
+    "arc_200": 36.0,
+    "ppl": 21.781
+  },
+  "asws_math": {
+    "gsm8k_correct": 99,
+    "gsm8k_n": 200,
+    "gsm8k_acc": 49.5,
+    "gsm8k_delta": 0.0,
+    "gsm8k_time_s": 835.22,
+    "arc_200": 35.5,
+    "arc_delta": -0.5,
+    "ppl": 22.565
+  },
+  "mcnemar": {
+    "both_right": 70,
+    "both_wrong": 72,
+    "fixed_by_asws": 29,
+    "broken_by_asws": 29,
+    "net_gain_questions": 0,
+    "mcnemar_p_value": 1.0
+  },
+  "saved_model_dir": null
+}
