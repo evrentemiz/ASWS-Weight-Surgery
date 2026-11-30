@@ -19,6 +19,7 @@ Original model files on disk are NEVER modified.
 import argparse
 import json
 import math
+import random
 import re
 import time
 from pathlib import Path
@@ -239,6 +240,7 @@ def collect_asws_stats_universal(
     arch: Dict[str, Any],
     target_specs: List[Tuple[str, int]],
     n_train: int = 250,
+    subset_seed: int = -1,
 ) -> Tuple[Dict[Tuple[str, int], torch.Tensor], Dict[Tuple[str, int], torch.Tensor]]:
     """
     Single-pass collection of contrastive margin sensitivity and input covariance
@@ -271,7 +273,12 @@ def collect_asws_stats_universal(
         hooks.append(arch["components"][comp][l].register_forward_hook(make_hook(key)))
 
     ds = load_dataset("allenai/ai2_arc", "ARC-Challenge", split="train")
-    ds = ds.select(range(min(n_train, len(ds))))
+    n_take = min(n_train, len(ds))
+    if subset_seed >= 0:
+        indices = random.Random(subset_seed).sample(range(len(ds)), n_take)
+        ds = ds.select(indices)
+    else:
+        ds = ds.select(range(n_take))
 
     count = 0
     try:
@@ -343,21 +350,55 @@ def build_deltas_universal(
     in_cov: Dict[Tuple[str, int], torch.Tensor],
     rank: int = 8,
     ridge: float = 0.2,
+    fast_svd: bool = False,
 ) -> Tuple[Dict[Tuple[str, int], torch.Tensor], Dict[Tuple[str, int], torch.Tensor]]:
     raw_deltas: Dict[Tuple[str, int], torch.Tensor] = {}
     asws_deltas: Dict[Tuple[str, int], torch.Tensor] = {}
+    use_cuda = fast_svd and torch.cuda.is_available()
     for key, G in grads.items():
         raw_deltas[key] = G.clone()
         cov = in_cov[key]
         d_in = cov.shape[0]
         diag_scale = cov.diagonal().mean().item()
         lam = ridge * max(diag_scale, 1e-6)
+        if use_cuda:
+            try:
+                cov_gpu = cov.cuda()
+                G_gpu = G.cuda()
+                reg_cov = cov_gpu + lam * torch.eye(d_in, dtype=torch.float32, device=cov_gpu.device)
+                M_gpu = torch.linalg.solve(reg_cov, G_gpu.T).T
+                k = min(rank, min(M_gpu.shape))
+                q = min(k + 8, min(M_gpu.shape))
+                U, S, V = torch.svd_lowrank(M_gpu, q=q, niter=4)
+                asws_deltas[key] = ((U[:, :k] * S[:k]) @ V[:, :k].T).cpu()
+                continue
+            except Exception as err:
+                print(f"fast_svd fallback on {key} ({type(err).__name__}: {err})")
         reg_cov = cov + lam * torch.eye(d_in, dtype=torch.float32)
         M = torch.linalg.solve(reg_cov, G.T).T
         U, S, Vh = torch.linalg.svd(M, full_matrices=False)
         k = min(rank, S.shape[0])
         asws_deltas[key] = (U[:, :k] * S[:k]) @ Vh[:k, :]
     return raw_deltas, asws_deltas
+
+
+def build_random_rank_k_deltas(
+    arch: Dict[str, Any],
+    target_specs: List[Tuple[str, int]],
+    rank: int = 8,
+    seed: int = 12345,
+) -> Dict[Tuple[str, int], torch.Tensor]:
+    """Deterministic norm-agnostic rank-k random orthogonal direction for control ablations."""
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    rand_deltas: Dict[Tuple[str, int], torch.Tensor] = {}
+    for comp, l in target_specs:
+        w = arch["components"][comp][l].weight
+        m, n = w.shape
+        k = min(rank, m, n)
+        A = torch.randn((m, k), generator=gen, dtype=torch.float32)
+        B = torch.randn((k, n), generator=gen, dtype=torch.float32)
+        rand_deltas[(comp, l)] = A @ B
+    return rand_deltas
 
 
 def apply_deltas_universal(
@@ -473,6 +514,13 @@ def main():
     parser.add_argument("--lora_lr", type=float, default=1e-4)
     parser.add_argument("--lora_epochs", type=int, default=1)
     parser.add_argument("--hybrid_ablation", action="store_true")
+    parser.add_argument("--target_group", type=str, default="")
+    parser.add_argument("--fast_svd", action="store_true")
+    parser.add_argument("--subset_seed", type=int, default=-1)
+    parser.add_argument("--lora_seed", type=int, default=42)
+    parser.add_argument("--random_control", action="store_true")
+    parser.add_argument("--max_base_ppl", type=float, default=150.0)
+    parser.add_argument("--out_tag", type=str, default="")
     parser.add_argument("--save_best_dir", type=str, default="")
     parser.add_argument("--out_dir", type=str, default="results/paper_runs")
     args = parser.parse_args()
@@ -481,6 +529,11 @@ def main():
 
     model, tokenizer, _ = load_model_universal(args.model)
     model.eval()
+    base_vram_mb = 0.0
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+        base_vram_mb = round(torch.cuda.memory_allocated() / (1024.0 ** 2), 1)
+
     arch = discover_hybrid_targets(model)
     comp_counts = {k: len(v) for k, v in arch["components"].items()}
     print(f"Discovered {arch['n_layers']} layers at '{arch['layers_path']}' (is_hybrid={arch['is_hybrid']}), components={comp_counts}")
@@ -490,12 +543,18 @@ def main():
     print("\n=== 1. BASELINE EVALUATION ===")
     base_val = eval_arc(model, tokenizer, split="validation", limit=args.val_limit)
     base_ppl = measure_prompt_ppl(model, tokenizer, n_samples=50)
+    print(f"[BASELINE] ARC-val={base_val['accuracy']:.2f}% | PPL={base_ppl}")
+    if args.max_base_ppl > 0 and base_ppl > args.max_base_ppl:
+        raise RuntimeError(f"Baseline PPL sanity check failed: {base_ppl} > {args.max_base_ppl}")
     base_test = eval_arc(model, tokenizer, split="test", limit=args.test_limit) if args.eval_test else None
     base_ood = eval_ood_suite(model, tokenizer, args.obqa_n, args.hs_n, args.mmlu_n) if args.eval_ood else None
-    print(f"[BASELINE] ARC-val={base_val['accuracy']:.2f}% | PPL={base_ppl}")
 
     # 2. Decide which ablation groups to sweep & collect stats once across their union
-    if args.hybrid_ablation:
+    if args.target_group:
+        if args.target_group not in arch["ablation_groups"]:
+            raise ValueError(f"--target_group '{args.target_group}' not in {list(arch['ablation_groups'].keys())}")
+        sweep_groups = [args.target_group]
+    elif args.hybrid_ablation:
         sweep_groups = list(arch["ablation_groups"].keys())
     else:
         default_g = "mlp_all" if "mlp_all" in arch["ablation_groups"] else next(iter(arch["ablation_groups"].keys()))
@@ -505,15 +564,31 @@ def main():
     for g in sweep_groups:
         union_specs.extend(arch["ablation_groups"][g])
 
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
+
     t0 = time.time()
-    grads, in_cov = collect_asws_stats_universal(model, tokenizer, arch, union_specs, n_train=args.n_train)
+    grads, in_cov = collect_asws_stats_universal(
+        model, tokenizer, arch, union_specs, n_train=args.n_train, subset_seed=args.subset_seed
+    )
     collect_s = round(time.time() - t0, 2)
 
     t1 = time.time()
-    raw_deltas, asws_deltas = build_deltas_universal(grads, in_cov, rank=args.rank, ridge=args.ridge)
+    raw_deltas, asws_deltas = build_deltas_universal(
+        grads, in_cov, rank=args.rank, ridge=args.ridge, fast_svd=args.fast_svd
+    )
     svd_s = round(time.time() - t1, 2)
     asws_total_s = round(collect_s + svd_s, 2)
-    print(f"ASWS computation complete in {asws_total_s}s (collect={collect_s}s, svd={svd_s}s).")
+
+    asws_peak_vram_mb = 0.0
+    asws_delta_vram_mb = 0.0
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+        asws_peak_vram_mb = round(torch.cuda.max_memory_allocated() / (1024.0 ** 2), 1)
+        asws_delta_vram_mb = round(asws_peak_vram_mb - base_vram_mb, 1)
+
+    print(f"ASWS computation complete in {asws_total_s}s (collect={collect_s}s, svd={svd_s}s, peak_vram={asws_peak_vram_mb} MB).")
 
     # 3. Validation sweep
     print("\n=== 2. VALIDATION SWEEP ===")
@@ -610,6 +685,37 @@ def main():
             print(f"Saved edited ASWS weights to {save_path}")
         restore_deltas_universal(arch, backups)
 
+    # 4b. Norm-matched random rank-k control on winning group
+    random_control_block = None
+    if args.random_control:
+        print(f"\n=== 3b. RANDOM RANK-{args.rank} CONTROL ({win_group}, alpha={win_alpha:+.3f}) ===")
+        rand_deltas = build_random_rank_k_deltas(arch, win_specs, rank=args.rank, seed=12345)
+        backups = apply_deltas_universal(arch, rand_deltas, win_specs, alpha=win_alpha)
+        rand_val = eval_arc(model, tokenizer, split="validation", limit=args.val_limit)
+        rand_ppl = measure_prompt_ppl(model, tokenizer, n_samples=50)
+        rand_val_entry = {
+            "method": "random_rank_k",
+            "group": win_group,
+            "alpha": win_alpha,
+            "correct": rand_val["correct"],
+            "n": rand_val["n"],
+            "accuracy": rand_val["accuracy"],
+            "delta_acc": round(rand_val["accuracy"] - base_val["accuracy"], 2),
+            "prompt_ppl": rand_ppl,
+            "mcnemar": paired_mcnemar(base_val["flags"], rand_val["flags"]),
+        }
+        rand_test = None
+        if args.eval_test and base_test is not None:
+            rand_test = eval_arc(model, tokenizer, split="test", limit=args.test_limit)
+            rand_test["delta_acc"] = round(rand_test["accuracy"] - base_test["accuracy"], 2)
+            rand_test["mcnemar"] = paired_mcnemar(base_test["flags"], rand_test["flags"])
+        rand_ood = None
+        if args.eval_ood and base_ood is not None:
+            rand_ood = eval_ood_suite(model, tokenizer, args.obqa_n, args.hs_n, args.mmlu_n, base_ood=base_ood)
+        restore_deltas_universal(arch, backups)
+        random_control_block = {"val": rand_val_entry, "test": rand_test, "ood": rand_ood}
+        print(f"[RAND CONTROL] ARC-val={rand_val['accuracy']:.2f}% ({rand_val_entry['delta_acc']:+.2f}%) | PPL={rand_ppl}")
+
     # 5. Fair 1-Epoch LoRA Comparison
     lora_block = None
     if args.compare_lora:
@@ -623,6 +729,8 @@ def main():
             lora_alpha=float(args.rank * 2),
             lr=args.lora_lr,
             epochs=args.lora_epochs,
+            subset_seed=args.subset_seed,
+            lora_seed=args.lora_seed,
         )
         lora_val = eval_arc(model, tokenizer, split="validation", limit=args.val_limit)
         lora_val["delta_acc"] = round(lora_val["accuracy"] - base_val["accuracy"], 2)
@@ -662,6 +770,13 @@ def main():
             "svd_s": svd_s,
             "asws_total_s": asws_total_s,
         },
+        "memory": {
+            "base_vram_mb": base_vram_mb,
+            "asws_peak_vram_mb": asws_peak_vram_mb,
+            "asws_delta_vram_mb": asws_delta_vram_mb,
+            "lora_peak_vram_mb": lora_block["train_stats"]["peak_vram_mb"] if lora_block else None,
+            "lora_delta_vram_mb": lora_block["train_stats"]["delta_vram_mb"] if lora_block else None,
+        },
         "baseline": {
             "arc_val": base_val,
             "ppl": base_ppl,
@@ -677,14 +792,16 @@ def main():
             "test": raw_grad_test,
             "ood": raw_grad_ood,
         },
+        "random_control": random_control_block,
         "lora": lora_block,
     }
 
     slug = slugify(args.model)
+    tag_part = f"_{slugify(args.out_tag)}" if args.out_tag else ""
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_json = out_dir / f"{slug}_paper_results.json"
-    out_md = out_dir / f"{slug}_summary.md"
+    out_json = out_dir / f"{slug}{tag_part}_paper_results.json"
+    out_md = out_dir / f"{slug}{tag_part}_summary.md"
 
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(strip_flags(summary), f, indent=2, ensure_ascii=False)

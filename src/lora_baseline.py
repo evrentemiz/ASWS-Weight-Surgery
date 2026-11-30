@@ -10,6 +10,7 @@ with identical rank and target residual projections.
 import argparse
 import json
 import math
+import random
 import time
 from typing import Any, Dict, List, Tuple
 
@@ -117,18 +118,32 @@ def train_pairwise_lora(
     lr: float = 1e-4,
     epochs: int = 1,
     grad_accum: int = 4,
+    subset_seed: int = -1,
+    lora_seed: int = 42,
 ) -> Tuple[List[Tuple[nn.Module, str, nn.Linear]], Dict[str, Any]]:
     """
-    Train LoRA adapters on ARC-Challenge train[:n_train] using the identical
-    hard-negative pairwise margin objective as ASWS.
+    Train LoRA adapters on ARC-Challenge train[:n_train] (or deterministic subset_seed)
+    using the identical hard-negative pairwise margin objective as ASWS.
     """
+    torch.manual_seed(lora_seed)
+    base_vram_mb = 0.0
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
+        base_vram_mb = torch.cuda.memory_allocated() / (1024.0 ** 2)
+
     restore_list = inject_lora(model, target_specs, rank=rank, lora_alpha=lora_alpha)
     lora_params = [p for p in model.parameters() if p.requires_grad]
     trainable_params = sum(p.numel() for p in lora_params)
 
     optimizer = torch.optim.AdamW(lora_params, lr=lr, weight_decay=0.0)
     ds = load_dataset("allenai/ai2_arc", "ARC-Challenge", split="train")
-    ds = ds.select(range(min(n_train, len(ds))))
+    n_take = min(n_train, len(ds))
+    if subset_seed >= 0:
+        indices = random.Random(subset_seed).sample(range(len(ds)), n_take)
+        ds = ds.select(indices)
+    else:
+        ds = ds.select(range(n_take))
 
     model.eval()  # Keep dropout disabled for deterministic comparison with ASWS
     optimizer.zero_grad(set_to_none=True)
@@ -189,6 +204,13 @@ def train_pairwise_lora(
             accum_step = 0
 
     elapsed_s = round(time.time() - t0, 2)
+    peak_vram_mb = 0.0
+    delta_vram_mb = 0.0
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+        peak_vram_mb = round(torch.cuda.max_memory_allocated() / (1024.0 ** 2), 1)
+        delta_vram_mb = round(peak_vram_mb - base_vram_mb, 1)
+
     stats = {
         "elapsed_s": elapsed_s,
         "trainable_params": trainable_params,
@@ -199,6 +221,11 @@ def train_pairwise_lora(
         "grad_accum": grad_accum,
         "n_examples": n_examples,
         "avg_loss": round(total_loss / max(n_examples, 1), 4),
+        "subset_seed": subset_seed,
+        "lora_seed": lora_seed,
+        "base_vram_mb": round(base_vram_mb, 1),
+        "peak_vram_mb": peak_vram_mb,
+        "delta_vram_mb": delta_vram_mb,
     }
     return restore_list, stats
 
