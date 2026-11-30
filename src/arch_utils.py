@@ -18,6 +18,11 @@ except ImportError:
     AutoModelForImageTextToText = None
     AutoProcessor = None
 
+try:
+    from transformers import AutoModelForMultimodalLM
+except ImportError:
+    AutoModelForMultimodalLM = None
+
 
 def _load_pretrained_with_dtype(cls, model_id: str, dtype: torch.dtype):
     """Handle transformers 4.51 (torch_dtype) vs 5.x (dtype) gracefully."""
@@ -40,7 +45,7 @@ def _load_pretrained_with_dtype(cls, model_id: str, dtype: torch.dtype):
 
 def load_model_universal(model_id: str, dtype: torch.dtype = torch.bfloat16) -> Tuple[nn.Module, Any, Any]:
     """
-    Load any causal or native-multimodal (Qwen3.5, Gemma-3, Qwen3, Llama-3.2) model
+    Load any causal or native-multimodal (Qwen3.5, Gemma-4, Gemma-3, Qwen3, Llama-3.2) model
     and return (model, tokenizer, config).
     """
     config = AutoConfig.from_pretrained(model_id, trust_remote_code=True)
@@ -53,12 +58,27 @@ def load_model_universal(model_id: str, dtype: torch.dtype = torch.bfloat16) -> 
         return model, tokenizer, config
     except Exception as e:
         print(f"AutoModelForCausalLM fallback ({type(e).__name__}: {e})")
-        if AutoModelForImageTextToText is None or AutoProcessor is None:
+        multimodal_classes = [cls for cls in (AutoModelForMultimodalLM, AutoModelForImageTextToText) if cls is not None]
+        if not multimodal_classes:
             raise
-        processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
-        tokenizer = getattr(processor, "tokenizer", processor)
-        model = _load_pretrained_with_dtype(AutoModelForImageTextToText, model_id, dtype)
-        return model, tokenizer, config
+        try:
+            if AutoProcessor is not None:
+                processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
+                tokenizer = getattr(processor, "tokenizer", processor)
+            else:
+                tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+        except Exception:
+            tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+
+        last_err: Exception = e
+        for cls in multimodal_classes:
+            try:
+                model = _load_pretrained_with_dtype(cls, model_id, dtype)
+                return model, tokenizer, config
+            except Exception as err:
+                last_err = err
+                print(f"{cls.__name__} fallback ({type(err).__name__}: {err})")
+        raise last_err
 
 
 def find_decoder_layers(model: nn.Module) -> Tuple[nn.ModuleList, str]:
@@ -77,13 +97,13 @@ def find_decoder_layers(model: nn.Module) -> Tuple[nn.ModuleList, str]:
         except AttributeError:
             continue
 
-    # Fallback: longest ModuleList with 'layers' in name, excluding vision/visual towers
+    # Fallback: longest ModuleList with 'layers' in name, excluding vision/visual/audio towers
     best_mod = None
     best_name = ""
     best_len = 0
     for name, mod in model.named_modules():
         lname = name.lower()
-        if "vision" in lname or "visual" in lname:
+        if any(k in lname for k in ("vision", "visual", "audio")):
             continue
         if isinstance(mod, nn.ModuleList) and "layers" in lname and len(mod) > best_len:
             best_mod = mod
