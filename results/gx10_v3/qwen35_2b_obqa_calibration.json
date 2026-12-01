@@ -1,0 +1,191 @@
+{
+  "model": "Qwen/Qwen3.5-2B",
+  "baseline": {
+    "ARC-test": {
+      "n": 1172,
+      "correct": 495,
+      "accuracy": 42.24
+    },
+    "OpenBookQA": {
+      "n": 500,
+      "correct": 180,
+      "accuracy": 36.0
+    },
+    "HellaSwag": {
+      "n": 300,
+      "correct": 145,
+      "accuracy": 48.33
+    },
+    "MMLU-57": {
+      "n": 300,
+      "correct": 115,
+      "accuracy": 38.33
+    },
+    "OOD_Avg": 40.89,
+    "ppl": 11.193
+  },
+  "runs": {
+    "mlp_linear_attn_layers": {
+      "alpha": 0.008,
+      "ppl": 11.605,
+      "results": {
+        "ARC-test": {
+          "n": 1172,
+          "correct": 588,
+          "accuracy": 50.17
+        },
+        "OpenBookQA": {
+          "n": 500,
+          "correct": 216,
+          "accuracy": 43.2
+        },
+        "HellaSwag": {
+          "n": 300,
+          "correct": 145,
+          "accuracy": 48.33
+        },
+        "MMLU-57": {
+          "n": 300,
+          "correct": 140,
+          "accuracy": 46.67
+        },
+        "OOD_Avg": 46.07
+      },
+      "vs_base": {
+        "ARC-test": {
+          "obqa_asws_acc": 50.17,
+          "base_acc": 42.24,
+          "diff_a_minus_b": 7.93,
+          "mcnemar": {
+            "both_right": 467,
+            "both_wrong": 556,
+            "fixed": 121,
+            "broken": 28,
+            "net": 93,
+            "p_value": 0.0
+          }
+        },
+        "OpenBookQA": {
+          "obqa_asws_acc": 43.2,
+          "base_acc": 36.0,
+          "diff_a_minus_b": 7.2,
+          "mcnemar": {
+            "both_right": 158,
+            "both_wrong": 262,
+            "fixed": 58,
+            "broken": 22,
+            "net": 36,
+            "p_value": 7e-05
+          }
+        },
+        "HellaSwag": {
+          "obqa_asws_acc": 48.33,
+          "base_acc": 48.33,
+          "diff_a_minus_b": 0.0,
+          "mcnemar": {
+            "both_right": 143,
+            "both_wrong": 153,
+            "fixed": 2,
+            "broken": 2,
+            "net": 0,
+            "p_value": 1.0
+          }
+        },
+        "MMLU-57": {
+          "obqa_asws_acc": 46.67,
+          "base_acc": 38.33,
+          "diff_a_minus_b": 8.34,
+          "mcnemar": {
+            "both_right": 106,
+            "both_wrong": 151,
+            "fixed": 34,
+            "broken": 9,
+            "net": 25,
+            "p_value": 0.00017
+          }
+        }
+      }
+    },
+    "linear_attn_all": {
+      "alpha": 0.003,
+      "ppl": 11.214,
+      "results": {
+        "ARC-test": {
+          "n": 1172,
+          "correct": 566,
+          "accuracy": 48.29
+        },
+        "OpenBookQA": {
+          "n": 500,
+          "correct": 213,
+          "accuracy": 42.6
+        },
+        "HellaSwag": {
+          "n": 300,
+          "correct": 147,
+          "accuracy": 49.0
+        },
+        "MMLU-57": {
+          "n": 300,
+          "correct": 124,
+          "accuracy": 41.33
+        },
+        "OOD_Avg": 44.31
+      },
+      "vs_base": {
+        "ARC-test": {
+          "obqa_asws_acc": 48.29,
+          "base_acc": 42.24,
+          "diff_a_minus_b": 6.05,
+          "mcnemar": {
+            "both_right": 471,
+            "both_wrong": 582,
+            "fixed": 95,
+            "broken": 24,
+            "net": 71,
+            "p_value": 0.0
+          }
+        },
+        "OpenBookQA": {
+          "obqa_asws_acc": 42.6,
+          "base_acc": 36.0,
+          "diff_a_minus_b": 6.6,
+          "mcnemar": {
+            "both_right": 163,
+            "both_wrong": 270,
+            "fixed": 50,
+            "broken": 17,
+            "net": 33,
+            "p_value": 6.7e-05
+          }
+        },
+        "HellaSwag": {
+          "obqa_asws_acc": 49.0,
+          "base_acc": 48.33,
+          "diff_a_minus_b": 0.67,
+          "mcnemar": {
+            "both_right": 145,
+            "both_wrong": 153,
+            "fixed": 2,
+            "broken": 0,
+            "net": 2,
+            "p_value": 0.5
+          }
+        },
+        "MMLU-57": {
+          "obqa_asws_acc": 41.33,
+          "base_acc": 38.33,
+          "diff_a_minus_b": 3.0,
+          "mcnemar": {
+            "both_right": 103,
+            "both_wrong": 164,
+            "fixed": 21,
+            "broken": 12,
+            "net": 9,
+            "p_value": 0.162756
+          }
+        }
+      }
+    }
+  }
+}

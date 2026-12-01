@@ -122,7 +122,7 @@ def collect_asws_stats_openbookqa(
     hooks = []
 
     for comp, li in unique_specs:
-        mod = arch["modules"][(comp, li)]
+        mod = arch["components"][comp][li]
         w = mod.weight
         d_out, d_in = w.shape
         in_cov[(comp, li)] = torch.zeros((d_in, d_in), dtype=torch.float32)
@@ -138,8 +138,8 @@ def collect_asws_stats_openbookqa(
 
     for p in model.parameters():
         p.requires_grad_(False)
-    for key in unique_specs:
-        arch["modules"][key].weight.requires_grad_(True)
+    for comp, li in unique_specs:
+        arch["components"][comp][li].weight.requires_grad_(True)
 
     for ex in tqdm(ds, desc=f"OBQA-train ASWS 1-pass ({len(unique_specs)} targets)"):
         prompt = f"Question: {ex['question_stem']}\nAnswer:"
@@ -179,7 +179,8 @@ def collect_asws_stats_openbookqa(
         loss.backward()
 
         for key in unique_specs:
-            w = arch["modules"][key].weight
+            comp, li = key
+            w = arch["components"][comp][li].weight
             if w.grad is not None:
                 grads[key].add_(-w.grad.detach().float().cpu())
             if key in x_pos and key in x_neg:
