@@ -59,100 +59,123 @@ def save_fig(fig, name: str):
 
 
 def fig1_scaling_and_ood():
-    r06_arc = load_json("asws_exp2_mlp_qwen3_0.6b.json")
-    r06_ood = load_json("ood_generalization_qwen3_0.6b.json")
+    r06 = load_json("gx10_v3/Qwen3-0.6B_full_lora_paper_results.json")
     r17 = load_json("gx10/Qwen3-1.7B_paper_results.json")
+    r_olmo = load_json("laptop_v3/OLMo-2-0425-1B_paper_results.json")
+    r_llama = load_json("gx10_v3/Llama-3.2-3B-Instruct_paper_results.json")
     r20 = load_json("gx10/Qwen3.5-2B_paper_results.json")
     r40 = load_json("gx10/Qwen3.5-4B_paper_results.json")
+    r_gem = load_json("gx10_v3/gemma-3-4b-it_small_alpha_paper_results.json")
+    r_gem_lora = load_json("gx10_v3/gemma-3-4b-it_paper_results.json")
 
     models = [
-        "Qwen3-0.6B\n(Pure)",
-        "Qwen3-1.7B\n(Pure)",
+        "Qwen3-0.6B\n(Pre-Norm)",
+        "Qwen3-1.7B\n(Pre-Norm)",
+        "OLMo-2-1B\n(Reordered)",
+        "Llama-3.2-3B\n(Pre-Norm)",
         "Qwen3.5-2B\n(Hybrid 3:1)",
         "Qwen3.5-4B\n(Hybrid 3:1)",
+        "Gemma-3-4B\n(Sandwich)",
     ]
 
     base_arc = [
-        r06_arc["test_comparison"]["baseline_test"]["accuracy"],
+        r06["baseline"]["arc_test"]["accuracy"],
         r17["baseline"]["arc_test"]["accuracy"],
+        r_olmo["baseline"]["arc_test"]["accuracy"],
+        r_llama["baseline"]["arc_test"]["accuracy"],
         r20["baseline"]["arc_test"]["accuracy"],
         r40["baseline"]["arc_test"]["accuracy"],
+        r_gem["baseline"]["arc_test"]["accuracy"],
     ]
     raw_arc = [
-        np.nan,
+        r06["raw_grad"]["test"]["accuracy"],
         r17["raw_grad"]["test"]["accuracy"],
+        r_olmo["raw_grad"]["test"]["accuracy"],
+        r_llama["raw_grad"]["test"]["accuracy"],
         r20["raw_grad"]["test"]["accuracy"],
         r40["raw_grad"]["test"]["accuracy"],
+        r_gem["raw_grad"]["test"]["accuracy"],
     ]
     asws_arc = [
-        r06_arc["test_comparison"]["edited_test"]["accuracy"],
+        r06["best_asws_test"]["accuracy"],
         r17["best_asws_test"]["accuracy"],
+        r_olmo["best_asws_test"]["accuracy"],
+        r_llama["best_asws_test"]["accuracy"],
         r20["best_asws_test"]["accuracy"],
         r40["best_asws_test"]["accuracy"],
+        r_gem["best_asws_test"]["accuracy"],
     ]
     lora_arc = [
-        np.nan,
+        r06["lora"]["arc_test"]["accuracy"],
         r17["lora"]["arc_test"]["accuracy"],
+        r_olmo["lora"]["arc_test"]["accuracy"],
+        r_llama["lora"]["arc_test"]["accuracy"],
         r20["lora"]["arc_test"]["accuracy"],
         r40["lora"]["arc_test"]["accuracy"],
+        r_gem_lora["lora"]["arc_test"]["accuracy"],
     ]
 
     base_ood = [
-        r06_ood["baseline"]["OOD_Avg"],
+        r06["baseline"]["ood"]["OOD_Avg"],
         r17["baseline"]["ood"]["OOD_Avg"],
+        r_olmo["baseline"]["ood"]["OOD_Avg"],
+        r_llama["baseline"]["ood"]["OOD_Avg"],
         r20["baseline"]["ood"]["OOD_Avg"],
         r40["baseline"]["ood"]["OOD_Avg"],
+        r_gem["baseline"]["ood"]["OOD_Avg"],
     ]
     raw_ood = [
-        r06_ood["raw_grad_005"]["OOD_Avg"],
+        r06["raw_grad"]["ood"]["OOD_Avg"],
         r17["raw_grad"]["ood"]["OOD_Avg"],
+        r_olmo["raw_grad"]["ood"]["OOD_Avg"],
+        r_llama["raw_grad"]["ood"]["OOD_Avg"],
         r20["raw_grad"]["ood"]["OOD_Avg"],
         r40["raw_grad"]["ood"]["OOD_Avg"],
+        r_gem["raw_grad"]["ood"]["OOD_Avg"],
     ]
     asws_ood = [
-        r06_ood["asws_005"]["OOD_Avg"],
+        r06["best_asws_ood"]["OOD_Avg"],
         r17["best_asws_ood"]["OOD_Avg"],
+        r_olmo["best_asws_ood"]["OOD_Avg"],
+        r_llama["best_asws_ood"]["OOD_Avg"],
         r20["best_asws_ood"]["OOD_Avg"],
         r40["best_asws_ood"]["OOD_Avg"],
+        r_gem["best_asws_ood"]["OOD_Avg"],
     ]
     lora_ood = [
-        np.nan,
+        r06["lora"]["ood"]["OOD_Avg"],
         r17["lora"]["ood"]["OOD_Avg"],
+        r_olmo["lora"]["ood"]["OOD_Avg"],
+        r_llama["lora"]["ood"]["OOD_Avg"],
         r20["lora"]["ood"]["OOD_Avg"],
         r40["lora"]["ood"]["OOD_Avg"],
+        r_gem_lora["lora"]["ood"]["OOD_Avg"],
     ]
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.5), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(15.6, 4.9), sharey=False)
     x = np.arange(len(models))
-    w = 0.185
+    w = 0.195
 
     panels = [
         (axes[0], "(a) ARC-Challenge Unseen Test (N = 1,172)", base_arc, raw_arc, asws_arc, lora_arc, 86),
-        (axes[1], "(b) 3-Tier OOD Average (N = 1,100)", base_ood, raw_ood, asws_ood, lora_ood, 67),
+        (axes[1], "(b) 3-Tier Macro OOD Average (N = 1,100)", base_ood, raw_ood, asws_ood, lora_ood, 67),
     ]
 
     for ax, title, b_vals, r_vals, a_vals, l_vals, ymax in panels:
-        rects_b = ax.bar(x - 1.5 * w, b_vals, w, color=C_BASE)
-        rects_r = ax.bar(x - 0.5 * w, np.nan_to_num(r_vals, nan=0.0), w, color=C_RAW)
-        rects_a = ax.bar(x + 0.5 * w, a_vals, w, color=C_ASWS)
-        rects_l = ax.bar(x + 1.5 * w, np.nan_to_num(l_vals, nan=0.0), w, color=C_LORA)
+        ax.bar(x - 1.5 * w, b_vals, w, color=C_BASE)
+        ax.bar(x - 0.5 * w, r_vals, w, color=C_RAW)
+        ax.bar(x + 0.5 * w, a_vals, w, color=C_ASWS)
+        ax.bar(x + 1.5 * w, l_vals, w, color=C_LORA)
 
         for i in range(len(models)):
-            if np.isnan(r_vals[i]):
-                rects_r[i].set_visible(False)
-            if np.isnan(l_vals[i]):
-                rects_l[i].set_visible(False)
-
-            ax.text(x[i] - 1.5 * w, b_vals[i] + 0.9, f"{b_vals[i]:.1f}", ha="center", va="bottom", fontsize=7.2, color="#444")
-            if not np.isnan(r_vals[i]):
-                ax.text(x[i] - 0.5 * w, r_vals[i] + 0.9, f"{r_vals[i]:.1f}", ha="center", va="bottom", fontsize=7.2, color=C_RAW)
-            ax.text(x[i] + 0.5 * w, a_vals[i] + 0.9, f"{a_vals[i]:.1f}", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=C_ASWS)
-            if not np.isnan(l_vals[i]):
-                ax.text(x[i] + 1.5 * w, l_vals[i] + 0.9, f"{l_vals[i]:.1f}", ha="center", va="bottom", fontsize=7.2, color=C_LORA)
+            ax.text(x[i] - 1.5 * w, b_vals[i] + 0.7, f"{b_vals[i]:.1f}", ha="center", va="bottom", fontsize=6.3, color="#444")
+            ax.text(x[i] - 0.5 * w, r_vals[i] + 0.7, f"{r_vals[i]:.1f}", ha="center", va="bottom", fontsize=6.3, color=C_RAW)
+            ax.text(x[i] + 0.5 * w, a_vals[i] + 0.7, f"{a_vals[i]:.1f}", ha="center", va="bottom", fontsize=6.5, fontweight="bold", color=C_ASWS)
+            ax.text(x[i] + 1.5 * w, l_vals[i] + 0.7, f"{l_vals[i]:.1f}", ha="center", va="bottom", fontsize=6.3, color=C_LORA)
 
         ax.set_title(title)
         ax.set_xticks(x)
-        ax.set_xticklabels(models)
+        ax.set_xticklabels(models, fontsize=8.0)
         ax.set_ylabel("Accuracy (%)")
         ax.set_ylim(20, ymax)
 
@@ -163,7 +186,7 @@ def fig1_scaling_and_ood():
         Patch(facecolor=C_LORA, label="LoRA (1-ep AdamW)"),
     ]
     axes[0].legend(handles=legend_handles, loc="upper left", frameon=True, framealpha=0.95)
-    fig.suptitle("Scaling & Zero-Forgetting OOD Generalization Across Pure and Hybrid Architectures", fontsize=12, fontweight="bold", y=1.02)
+    fig.suptitle("Cross-Family Scaling & OOD Generalization (Pre-Norm, Reordered Norm, Hybrid DeltaNet, and Sandwich-Norm)", fontsize=11.6, fontweight="bold", y=1.02)
     fig.tight_layout()
     save_fig(fig, "fig1_scaling_and_ood")
 
@@ -260,15 +283,19 @@ def fig2_hybrid_deltanet_ablation():
 def fig3_fluency_pareto():
     r06 = load_json("asws_exp2_mlp_qwen3_0.6b.json")
     r17 = load_json("gx10/Qwen3-1.7B_paper_results.json")
+    r_olmo = load_json("laptop_v3/OLMo-2-0425-1B_paper_results.json")
+    r_llama = load_json("gx10_v3/Llama-3.2-3B-Instruct_paper_results.json")
     r20 = load_json("gx10/Qwen3.5-2B_paper_results.json")
     r20_r32 = load_json("gx10_r32/Qwen3.5-2B_paper_results.json")
     r40 = load_json("gx10/Qwen3.5-4B_paper_results.json")
 
-    fig, ax = plt.subplots(figsize=(8.0, 4.8))
+    fig, ax = plt.subplots(figsize=(8.6, 5.1))
 
     datasets = [
         ("Qwen3-0.6B", r06["baseline_val"]["ppl"], [e for e in r06["sweep"] if e["method"] == "asws" and e["group"] == "all_0_27" and e["alpha"] > 0], [e for e in r06["sweep"] if e["method"] == "raw_grad" and e["group"] == "all_0_27" and e["alpha"] == 0.005], "o"),
         ("Qwen3-1.7B", r17["baseline"]["ppl"], [e for e in r17["val_sweep"] if e["method"] == "asws" and e["group"] == "all_residual" and e["alpha"] > 0], [r17["raw_grad"]["val"]], "s"),
+        ("OLMo-2-1B", r_olmo["baseline"]["ppl"], [e for e in r_olmo["val_sweep"] if e["method"] == "asws" and e["group"] == "mlp_all" and e["alpha"] > 0], [r_olmo["raw_grad"]["val"]], "*"),
+        ("Llama-3.2-3B", r_llama["baseline"]["ppl"], [e for e in r_llama["val_sweep"] if e["method"] == "asws" and e["group"] == "all_residual" and e["alpha"] > 0], [r_llama["raw_grad"]["val"]], "v"),
         ("Qwen3.5-2B (k=8)", r20["baseline"]["ppl"], [e for e in r20["val_sweep"] if e["method"] == "asws" and e["group"] == "mlp_linear_attn_layers" and e["alpha"] > 0], [r20["raw_grad"]["val"]], "^"),
         ("Qwen3.5-2B (k=32)", r20_r32["baseline"]["ppl"], [e for e in r20_r32["val_sweep"] if e["method"] == "asws" and e["group"] == "mlp_all" and e["alpha"] > 0], [r20_r32["raw_grad"]["val"]], "D"),
         ("Qwen3.5-4B", r40["baseline"]["ppl"], [e for e in r40["val_sweep"] if e["method"] == "asws" and e["group"] == "all_residual" and e["alpha"] > 0], [r40["raw_grad"]["val"]], "P"),
@@ -276,10 +303,12 @@ def fig3_fluency_pareto():
 
     raw_label_layout = {
         "Qwen3.5-2B (k=8)": ("Raw Qwen3.5-2B (k=8, PPL=20)", (1.15, 18.0), "left"),
-        "Qwen3.5-4B": ("Raw Qwen3.5-4B (PPL=68)", (1.70, 5.2), "left"),
-        "Qwen3-0.6B": ("Raw Qwen3-0.6B (PPL=371)", (2.25, 0.5), "left"),
-        "Qwen3-1.7B": ("Raw Qwen3-1.7B (PPL=3878)", (2.85, -3.2), "left"),
-        "Qwen3.5-2B (k=32)": ("Raw Qwen3.5-2B (k=32, PPL=441M)", (6.40, 8.8), "center"),
+        "OLMo-2-1B": ("Raw OLMo-2-1B (PPL=72)", (0.45, -6.0), "left"),
+        "Qwen3.5-4B": ("Raw Qwen3.5-4B (PPL=68)", (1.70, 6.2), "left"),
+        "Qwen3-0.6B": ("Raw Qwen3-0.6B (PPL=371)", (2.25, 0.8), "left"),
+        "Qwen3-1.7B": ("Raw Qwen3-1.7B (PPL=3878)", (3.15, -2.5), "left"),
+        "Llama-3.2-3B": ("Raw Llama-3.2-3B (PPL=5431)", (3.35, -10.5), "left"),
+        "Qwen3.5-2B (k=32)": ("Raw Qwen3.5-2B (k=32, PPL=441M)", (6.30, 8.8), "center"),
     }
 
     for label, base_ppl, asws_pts, raw_pts, marker in datasets:
@@ -312,7 +341,7 @@ def fig3_fluency_pareto():
     ax.axvline(0.0, color="#444", linestyle=":", linewidth=1.0)
     ax.axhline(0.0, color="#444", linestyle=":", linewidth=1.0)
     ax.set_xlim(-0.35, 8.1)
-    ax.set_ylim(-11.5, 21.5)
+    ax.set_ylim(-21.5, 21.5)
     ax.set_xlabel(r"Fluency Drift: $\log_{10}(\mathrm{PPL}_{\mathrm{edited}} / \mathrm{PPL}_{\mathrm{base}})$  (0 = no drift)")
     ax.set_ylabel("ARC-Challenge Validation Δ Accuracy (%)")
     ax.set_title("Accuracy Gain vs. Fluency Preservation: ASWS vs. Raw 1-Shot Gradient")
@@ -362,21 +391,22 @@ def fig4_diagnostic_ablations():
     axes[0].set_ylim(-44, 11)
     axes[0].set_title("(a) Contrast & Whitening Stability Ablations (Qwen3-0.6B)")
 
+    r06_full = load_json("gx10_v3/Qwen3-0.6B_full_lora_paper_results.json")
     bars_b_lbl = [
         "ARC-Test\n(N=1,172)",
         "OpenBookQA\n(N=500)",
         "MMLU-57\n(N=300)",
-        "HellaSwag\n(N=300)",
+        "Random Ctrl\n(ARC-Test)",
         "GSM8K CoT\n(N=200)",
     ]
     bars_b_val = [
-        r_asws["test_comparison"]["delta_test_acc"],
-        round(r_ood["asws_005"]["OpenBookQA"]["accuracy"] - r_ood["baseline"]["OpenBookQA"]["accuracy"], 2),
-        round(r_ood["asws_005"]["MMLU-57"]["accuracy"] - r_ood["baseline"]["MMLU-57"]["accuracy"], 2),
-        round(r_ood["asws_005"]["HellaSwag"]["accuracy"] - r_ood["baseline"]["HellaSwag"]["accuracy"], 2),
+        r06_full["best_asws_test"]["delta_acc"],
+        r06_full["best_asws_ood"]["OpenBookQA"]["delta_acc"],
+        r06_full["best_asws_ood"]["MMLU-57"]["delta_acc"],
+        r06_full["random_control"]["test"]["delta_acc"],
         r_gsm["asws_math"]["gsm8k_delta"],
     ]
-    bars_b_col = [C_ASWS, C_ASWS, C_ASWS, C_ASWS, C_BASE]
+    bars_b_col = [C_ASWS, C_ASWS, C_ASWS, C_BASE, C_BASE]
     xb = np.arange(len(bars_b_lbl))
     axes[1].bar(xb, bars_b_val, color=bars_b_col, width=0.55)
     axes[1].axhline(0, color="#222", linewidth=1.0)

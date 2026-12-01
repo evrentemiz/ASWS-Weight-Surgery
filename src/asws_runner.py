@@ -484,7 +484,7 @@ def write_summary_markdown(summary: Dict[str, Any], out_md: Path) -> None:
             "| :--- | :---: | :---: | :---: | :---: |",
         ])
         for label, key in [("Baseline", "baseline"), ("ASWS (Ours)", "best_asws"), ("Raw 1-Shot Grad", "raw_grad"), ("LoRA (1-ep)", "lora")]:
-            ood_blk = summary[key].get("ood") if key in ("baseline", "lora") else summary.get(f"{key}_ood")
+            ood_blk = (summary.get(key) or {}).get("ood") if key in ("baseline", "lora", "raw_grad") else summary.get(f"{key}_ood")
             if not ood_blk:
                 continue
             lines.append(
